@@ -19,9 +19,34 @@ export function bulatkanTampilan(x: number): number {
   return bulatkan(x, DESIMAL_TAMPILAN);
 }
 
-/** Bandingkan string per code unit (sama seperti perbandingan str di Python), bukan locale. */
-function bandingId(a: string, b: string): number {
+/** Id → bilangan bulat aman bila id berupa angka bulat murni (mis. "649566"); selain itu null. */
+function idSebagaiAngka(id: string): number | null {
+  if (!/^-?\d+$/.test(id)) return null;
+  const n = Number(id);
+  return Number.isSafeInteger(n) ? n : null;
+}
+
+/** Bandingkan teks per code unit (sama seperti perbandingan str di Python), bukan locale. */
+function bandingTeks(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * Pemutus seri terakhir "id naik", sama seperti model Python (id dibandingkan sebagai ANGKA):
+ * - keduanya bilangan bulat aman → numerik ("649566" < "10553463"); bila nilainya sama
+ *   (mis. "007" vs "7") → teks, agar tetap deterministik;
+ * - keduanya bukan angka → teks;
+ * - campuran → id angka lebih dulu. Ini menjaga urutan total (transitif): fallback teks murni
+ *   untuk pasangan campuran bisa membentuk siklus, mis. "9" < "10" (angka), "10" < "1a" (teks),
+ *   "1a" < "9" (teks).
+ */
+function bandingId(a: string, b: string): number {
+  const x = idSebagaiAngka(a);
+  const y = idSebagaiAngka(b);
+  if (x !== null && y !== null) return x - y || bandingTeks(a, b);
+  if (x !== null) return -1;
+  if (y !== null) return 1;
+  return bandingTeks(a, b);
 }
 
 export type DataUrut = { id: string; harga: number; saw: number; topsis: number };

@@ -6,14 +6,14 @@
   {
    "kandidat": 61,
    "perm": 24,
-   "beda_no1": 3,
-   "no1_paling_sering": "Kost Bunda 1 Tipe Vip",
-   "no1_pct": 45.833333333333336,
-   "top3_beda": 6,
-   "no1_sama_saw_topsis_pct": 87.5,
-   "rho_min": 0.9438392384981489,
-   "rho_p5": 0.9470861977789529,
-   "rho_median": 0.9723955579058698
+   "beda_no1": 4,
+   "no1_paling_sering": "Kost Pondok Barokah 232",
+   "no1_pct": 33.333333333333336,
+   "top3_beda": 12,
+   "no1_sama_saw_topsis_pct": 83.33333333333333,
+   "rho_min": 0.9297830427720076,
+   "rho_p5": 0.9312832174303921,
+   "rho_median": 0.9640656812713184
   }
  ],
  [
@@ -23,14 +23,14 @@
   {
    "kandidat": 24,
    "perm": 24,
-   "beda_no1": 4,
+   "beda_no1": 3,
    "no1_paling_sering": "Kost Dyana",
-   "no1_pct": 33.333333333333336,
-   "top3_beda": 7,
-   "no1_sama_saw_topsis_pct": 66.66666666666667,
-   "rho_min": 0.8869565217391304,
-   "rho_p5": 0.9008695652173913,
-   "rho_median": 0.9639130434782608
+   "no1_pct": 54.166666666666664,
+   "top3_beda": 9,
+   "no1_sama_saw_topsis_pct": 95.83333333333333,
+   "rho_min": 0.8381905176163549,
+   "rho_p5": 0.8701174423662462,
+   "rho_median": 0.9565028273162244
   }
  ],
  [
@@ -41,13 +41,13 @@
    "kandidat": 98,
    "perm": 24,
    "beda_no1": 5,
-   "no1_paling_sering": "Kost Bunda 1 Tipe Vip",
-   "no1_pct": 33.333333333333336,
-   "top3_beda": 9,
-   "no1_sama_saw_topsis_pct": 87.5,
-   "rho_min": 0.9301493793393645,
-   "rho_p5": 0.9336623121601029,
-   "rho_median": 0.9722280664843256
+   "no1_paling_sering": "Kost Berlian Ipdn Tipe A",
+   "no1_pct": 41.666666666666664,
+   "top3_beda": 12,
+   "no1_sama_saw_topsis_pct": 62.5,
+   "rho_min": 0.8994555168764266,
+   "rho_p5": 0.910347729620137,
+   "rho_median": 0.9641750506866609
   }
  ],
  [
@@ -55,16 +55,16 @@
   1500000,
   "campur",
   {
-   "kandidat": 143,
+   "kandidat": 137,
    "perm": 24,
-   "beda_no1": 8,
-   "no1_paling_sering": "Kost Pondok Maharani Tipe A2 Jatinangor Sumedang",
-   "no1_pct": 25.0,
-   "top3_beda": 16,
-   "no1_sama_saw_topsis_pct": 83.33333333333333,
-   "rho_min": 0.9088364686956235,
-   "rho_p5": 0.9120296956564561,
-   "rho_median": 0.9609105683049344
+   "beda_no1": 4,
+   "no1_paling_sering": "Kost Syalira",
+   "no1_pct": 45.833333333333336,
+   "top3_beda": 9,
+   "no1_sama_saw_topsis_pct": 75.0,
+   "rho_min": 0.8663629957016246,
+   "rho_p5": 0.8869300918946921,
+   "rho_median": 0.9437500875076422
   }
  ],
  [
@@ -76,12 +76,12 @@
    "perm": 40320,
    "beda_no1": 5,
    "no1_paling_sering": "Kost Wisma Triarga Tipe Executive",
-   "no1_pct": 45.461309523809526,
-   "top3_beda": 17,
-   "no1_sama_saw_topsis_pct": 89.95039682539682,
-   "rho_min": 0.868799576943416,
-   "rho_p5": 0.9292966684294023,
-   "rho_median": 0.9765203595980961
+   "no1_pct": 62.06845238095238,
+   "top3_beda": 31,
+   "no1_sama_saw_topsis_pct": 75.17113095238095,
+   "rho_min": 0.806721578134152,
+   "rho_p5": 0.9171837681960331,
+   "rho_median": 0.9749332346175204
   }
  ],
  [
@@ -93,11 +93,11 @@
    "perm": 40320,
    "beda_no1": 4,
    "no1_paling_sering": "Kost Dyana",
-   "no1_pct": 59.82142857142857,
-   "top3_beda": 10,
-   "no1_sama_saw_topsis_pct": 70.89285714285714,
-   "rho_min": 0.5843478260869565,
-   "rho_p5": 0.8765217391304346,
+   "no1_pct": 93.1547619047619,
+   "top3_beda": 18,
+   "no1_sama_saw_topsis_pct": 79.30059523809524,
+   "rho_min": 0.6504347826086957,
+   "rho_p5": 0.8852173913043477,
    "rho_median": 0.9739130434782608
   }
  ],
@@ -108,14 +108,14 @@
   {
    "kandidat": 98,
    "perm": 40320,
-   "beda_no1": 5,
+   "beda_no1": 9,
    "no1_paling_sering": "Kost Pondok Niaibas Tipe A",
-   "no1_pct": 71.9047619047619,
-   "top3_beda": 24,
-   "no1_sama_saw_topsis_pct": 74.25099206349206,
-   "rho_min": 0.8203367570083328,
-   "rho_p5": 0.9166331949837103,
-   "rho_median": 0.9744850142493735
+   "no1_pct": 42.217261904761905,
+   "top3_beda": 45,
+   "no1_sama_saw_topsis_pct": 70.43154761904762,
+   "rho_min": 0.7920903810720002,
+   "rho_p5": 0.9103961185103956,
+   "rho_median": 0.9752226297323998
   }
  ],
  [
@@ -123,16 +123,16 @@
   1500000,
   "campur",
   {
-   "kandidat": 143,
+   "kandidat": 137,
    "perm": 40320,
-   "beda_no1": 9,
-   "no1_paling_sering": "Kost Wisma Pelangi 1",
-   "no1_pct": 35.8655753968254,
-   "top3_beda": 49,
-   "no1_sama_saw_topsis_pct": 77.24702380952381,
-   "rho_min": 0.7052595292031911,
-   "rho_p5": 0.8865144538560031,
-   "rho_median": 0.9752700351291899
+   "beda_no1": 8,
+   "no1_paling_sering": "Kost Syalira",
+   "no1_pct": 61.339285714285715,
+   "top3_beda": 27,
+   "no1_sama_saw_topsis_pct": 72.63888888888889,
+   "rho_min": 0.7008638754451222,
+   "rho_p5": 0.880326181819879,
+   "rho_median": 0.9739063878245365
   }
  ]
 ]

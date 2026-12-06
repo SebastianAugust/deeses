@@ -23,7 +23,7 @@ APP = {  # kode app (src/config/kriteria.ts) -> (kolom CSV/model, jenis)
     "harga": ("harga", "cost"), "listrik": ("termasuk_listrik", "benefit"),
     "bayar_bulanan": ("pembayaran_per_bulan", "benefit"), "bayar_tahunan": ("pembayaran_per_tahun", "benefit"),
     "jarak_kampus": ("C2", "cost"), "jarak_unpad": ("jarak_unpad_km", "cost"), "jarak_itb": ("jarak_itb_km", "cost"),
-    "luas": ("luas_kamar_m2", "benefit"), "km_dalam": ("k_mandi_dalam", "benefit"), "ac": ("ac", "benefit"),
+    "luas": ("C4", "benefit"), "km_dalam": ("k_mandi_dalam", "benefit"), "ac": ("ac", "benefit"),
     "jendela": ("jendela", "benefit"), "tv": ("tv", "benefit"), "shower": ("shower", "benefit"),
     "air_panas": ("air_panas", "benefit"), "kloset_duduk": ("kloset_duduk", "benefit"),
     "cctv": ("cctv", "benefit"), "penjaga": ("penjaga", "benefit"), "parkir_motor": ("parkir_motor_sepeda", "benefit"),
@@ -31,7 +31,7 @@ APP = {  # kode app (src/config/kriteria.ts) -> (kolom CSV/model, jenis)
     "ruang_tamu": ("ruang_tamu", "benefit"), "ruang_jemur": ("ruang_jemur", "benefit"),
 }
 
-DF = pd.read_csv(ROOT / "kos_scored.csv")
+DF = pd.read_csv(ROOT / "data_bersih" / "kos_bersih.csv")  # data bersih 354 baris (dulu kos_scored.csv)
 def baris(df):
     return [{k: (None if (isinstance(v, float) and math.isnan(v)) else v) for k, v in r.items()} for r in df.to_dict("records")]
 
@@ -66,13 +66,21 @@ SKENARIO = [
     ("n04_nilai_kosong", "n = 4 dengan nilai kosong DISUNTIKKAN (lihat override_nilai) -> kandidat dikecualikan, tanpa imputasi.", 1_500_000, "putri", False, ["harga", "jarak_itb", "ac", "km_dalam"], "KOSONG"),
     ("n08_campur_ikut", "n = 8, F2 dengan ikutkan_campur = true (putri + campur).", 1_500_000, "putri", True, SET8, []),
     ("n12_penuh", "n = 12 (maksimum katalog app): bobot 12/78 ... 1/78... = 2(13-r)/156.", 2_000_000, "putra", False, SET12, []),
+    # --- tambahan (data_bersih): piece jarak per kampus terpisah, jarak terdekat (C2), dan luas (C4)
+    ("n01_jarak_unpad", "n = 1: hanya jarak_unpad_km (cost, perkiraan jarak rute OSRM ke Unpad).", 1_500_000, "putri", False, ["jarak_unpad"], []),
+    ("n01_jarak_itb", "n = 1: hanya jarak_itb_km (cost, perkiraan jarak rute OSRM ke ITB Jatinangor).", 1_500_000, "putri", False, ["jarak_itb"], []),
+    ("n01_jarak_kampus_c2", "n = 1: hanya C2 = min(jarak_unpad_km, jarak_itb_km) (cost).", 1_200_000, "campur", False, ["jarak_kampus"], []),
+    ("n01_luas_c4", "n = 1: hanya C4 (luas kamar, benefit). 4 kos campur luas_status tidak_tercantum (C4 kosong) -> dikecualikan dan dihitung.", 1_200_000, "campur", False, ["luas"], []),
+    ("n03_unpad_itb_terpisah", "n = 3: harga, jarak_unpad, jarak_itb dipasang bersamaan sebagai dua piece terpisah.", 1_500_000, "putra", False, ["harga", "jarak_unpad", "jarak_itb"], []),
+    ("n04_c2_c4_campur", "n = 4: jarak_kampus (C2), luas (C4), harga, km_dalam; kandidat campur dengan C4 kosong ikut dikecualikan.", 1_500_000, "campur", False, ["jarak_kampus", "luas", "harga", "km_dalam"], []),
+    ("n04_default_app_sekarang", "n = 4: rakitan awal app saat ini (KRITERIA_DEFAULT = harga, ac, km_dalam, cctv).", 1_200_000, "putri", False, ["harga", "ac", "km_dalam", "cctv"], []),
 ]
 if kons:
     b, t, kode = kons
     SKENARIO.append(("n03_kolom_konstan", f"Kolom '{kode}' konstan di antara kandidat -> semua skor kriteria 1 (max = min).", b, t, False, ["harga", kode, "luas"], []))
 
 golden = {
-    "sumber": "audit/out_v2/skrip/golden_dinamis_v2.py (mesin independen dss_exact.py, Decimal 60 digit); data: dss-model-kos-jatinangor/kos_scored.csv (357 baris) saat audit v2",
+    "sumber": "audit/out_v2/skrip/golden_dinamis_v2.py (mesin independen dss_exact.py, Decimal 60 digit); data: dss-model-kos-jatinangor/data_bersih/kos_bersih.csv (" + str(len(DF)) + " baris); diregenerasi setelah model_dss.py M1-M7",
     "toleransi_tanpa_pembulatan": 1e-9,
     "toleransi_4_desimal": 1e-4,
     "aturan": {

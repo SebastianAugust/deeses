@@ -6,7 +6,6 @@ from scipy.stats import spearmanr
 # pemetaan cost benefit
 KATALOG_KRITERIA: dict[str, str] = {
     "harga": "cost",
-    "C1": "cost",
     "jarak_unpad_km": "cost",
     "jarak_itb_km": "cost",
     "C2": "cost",
@@ -129,7 +128,7 @@ def hitung_topsis_minmax(norm_df: pd.DataFrame, bobot: dict[str, float], urutan_
     d_pos = np.sqrt(((V - ideal_pos) ** 2).sum(axis=1))
     d_neg = np.sqrt(((V - ideal_neg) ** 2).sum(axis=1))
     denom = d_pos + d_neg
-    return np.where(denom == 0, 1.0, d_neg / denom)
+    return np.divide(d_neg, denom, out=np.ones_like(d_neg), where=denom != 0)
 
 def rank_kos(
     df_kos: pd.DataFrame,
@@ -139,6 +138,11 @@ def rank_kos(
     fasilitas_wajib: list[str] | None = None,
     allow_campur: bool = False,
 ) -> dict:
+    perlu = ["id", "nama", "harga", "tipe_penghuni", *urutan_kriteria]
+    hilang = [c for c in perlu if c not in df_kos.columns]
+    if hilang:
+        raise ValueError(f"Kolom tidak ada di data: {hilang}")
+
     bobot = hitung_bobot_ranksum(urutan_kriteria)
     kandidat = filter_kos(
         df_kos,
@@ -150,6 +154,7 @@ def rank_kos(
 
     # Buang kandidat yang datanya kosong di kriteria yang dipilih user
     jumlah_awal = len(kandidat)
+    tanpa_data_per_kriteria = {c: int(kandidat[c].isna().sum()) for c in urutan_kriteria}
     kandidat = kandidat.dropna(subset=urutan_kriteria).reset_index(drop=True)
     jumlah_tanpa_data = jumlah_awal - len(kandidat)
 
@@ -157,6 +162,7 @@ def rank_kos(
         return {
             "total_kandidat": 0,
             "jumlah_tanpa_data": jumlah_tanpa_data,
+            "tanpa_data_per_kriteria": tanpa_data_per_kriteria,
             "bobot": bobot,
             "spearman": None,
             "hasil": [],
@@ -165,20 +171,22 @@ def rank_kos(
     norm_df = normalisasi_minmax(kandidat, urutan_kriteria)
     saw_raw = hitung_saw(norm_df, bobot, urutan_kriteria)
     topsis_raw = hitung_topsis_minmax(norm_df, bobot, urutan_kriteria)
+    saw = np.round(saw_raw, 9); topsis = np.round(topsis_raw, 9)
 
     # Korelasi Spearman (aman dari NaN jika kandidat < 3)
-    if len(kandidat) >= 3 and np.std(saw_raw) > 0 and np.std(topsis_raw) > 0:
-        rho, p_val = spearmanr(saw_raw, topsis_raw)
-        spearman_info = None if np.isnan(rho) else {"rho": round(float(rho), 4), "p_value": round(float(p_val), 4)}
+    if len(kandidat) >= 3 and np.std(saw) > 0 and np.std(topsis) > 0:
+        rho, p_val = spearmanr(saw, topsis)
+        spearman_info = None if np.isnan(rho) else {"rho": round(float(rho), 4)}
     else:
         spearman_info = None
 
-    # Urutkan ranking unik dari skor asli (sebelum dibulatkan)
+    # Urutkan ranking unik dari skor (dibulatkan 9 desimal untuk meredam galat floating point)
     hasil_df = kandidat.copy()
-    hasil_df["_saw_raw"] = saw_raw
-    hasil_df["_topsis_raw"] = topsis_raw
+    hasil_df["_saw"] = saw
+    hasil_df["_topsis"] = topsis
+    hasil_df["_id_num"] = pd.to_numeric(hasil_df["id"])
     hasil_df = hasil_df.sort_values(
-        by=["_saw_raw", "_topsis_raw", "harga", "id"],
+        by=["_saw", "_topsis", "harga", "_id_num"],
         ascending=[False, False, True, True],
     )
     hasil_df["rank"] = np.arange(1, len(hasil_df) + 1)
@@ -191,22 +199,23 @@ def rank_kos(
             "nama": row["nama"],
             "tipe_penghuni": row["tipe_penghuni"],
             "harga": float(row["harga"]),
-            "skor_saw": round(float(row["_saw_raw"]), 4),
-            "skor_topsis": round(float(row["_topsis_raw"]), 4),
+            "skor_saw": round(float(row["_saw"]), 4),
+            "skor_topsis": round(float(row["_topsis"]), 4),
             "skor_kriteria": {c: round(float(norm_df.loc[idx, c]), 4) for c in urutan_kriteria},
         })
 
     return {
         "total_kandidat": len(output_list),
         "jumlah_tanpa_data": jumlah_tanpa_data,
-        "bobot": {k: round(v, 4) for k, v in bobot.items()},
+        "tanpa_data_per_kriteria": tanpa_data_per_kriteria,
+        "bobot": bobot,
         "spearman": spearman_info,
         "hasil": output_list,
     }
 
 # Contoh pengujian langsung
 if __name__ == "__main__":
-    csv_path = Path(__file__).parent / "kos_scored.csv"
+    csv_path = Path(__file__).resolve().parent / "data_bersih" / "kos_bersih.csv"
     df = pd.read_csv(csv_path)
 
     hasil_uji = rank_kos(

@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(HERE))
 import model_dss as m            # noqa: E402  (file teman, hanya dibaca/diimpor)
 import dss_exact as ex           # noqa: E402
 
-DF = pd.read_csv(ROOT / "kos_scored.csv")
+DF = pd.read_csv(ROOT / "data_bersih" / "kos_bersih.csv")  # data bersih 354 baris (dulu kos_scored.csv)
 buf: list[str] = []
 def p(*a):
     s = " ".join(str(x) for x in a); print(s); buf.append(s)

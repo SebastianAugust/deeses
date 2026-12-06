@@ -12,7 +12,7 @@ from scipy.stats import rankdata
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]; OUT = HERE.parent
-DF = pd.read_csv(ROOT / "kos_scored.csv")
+DF = pd.read_csv(ROOT / "data_bersih" / "kos_bersih.csv")  # data bersih 354 baris (dulu kos_scored.csv)
 
 APP = {  # kode app -> (kolom, jenis, tipe)
     "harga": ("harga", "cost", "angka"), "listrik": ("termasuk_listrik", "benefit", "biner"),
@@ -60,7 +60,7 @@ pairs = []
 for a, b in itertools.combinations(kol, 2):
     pairs.append((kodeOf[a], kodeOf[b], pe.loc[a, b], sp.loc[a, b]))
 pairs.sort(key=lambda t: -max(abs(t[2]), abs(t[3])))
-p2("Korelasi antar kolom kriteria (seluruh 357 kos). Pasangan |Pearson| atau |Spearman| >= 0.5:")
+p2(f"Korelasi antar kolom kriteria (seluruh {len(DF)} kos). Pasangan |Pearson| atau |Spearman| >= 0.5:")
 p2("kriteria_a\tkriteria_b\tPearson\tSpearman\ttanda")
 for a, b, r, s in pairs:
     m = max(abs(r), abs(s))
@@ -89,8 +89,8 @@ def rank_ord(saw, top, harga, ids):
     return np.lexsort((ids, harga, -r9(top), -r9(saw)))   # kunci terakhir = utama
 
 def jalankan(kodes, bud, tipe):
-    d = DF[(DF.harga <= bud) & (DF.tipe_penghuni == tipe)].reset_index(drop=True)
     kol = [APP[k][0] for k in kodes]; jen = [APP[k][1] for k in kodes]
+    d = DF[(DF.harga <= bud) & (DF.tipe_penghuni == tipe)].dropna(subset=kol).reset_index(drop=True)  # data kosong dikecualikan (sama seperti model/web)
     M = d[kol].to_numpy(float)
     lo, hi = M.min(0), M.max(0); rng = hi - lo
     N = np.ones_like(M)

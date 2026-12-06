@@ -1,7 +1,6 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr
 
 # pemetaan cost benefit
 KATALOG_KRITERIA: dict[str, str] = {
@@ -164,7 +163,6 @@ def rank_kos(
             "jumlah_tanpa_data": jumlah_tanpa_data,
             "tanpa_data_per_kriteria": tanpa_data_per_kriteria,
             "bobot": bobot,
-            "spearman": None,
             "hasil": [],
         }
 
@@ -172,13 +170,6 @@ def rank_kos(
     saw_raw = hitung_saw(norm_df, bobot, urutan_kriteria)
     topsis_raw = hitung_topsis_minmax(norm_df, bobot, urutan_kriteria)
     saw = np.round(saw_raw, 9); topsis = np.round(topsis_raw, 9)
-
-    # Korelasi Spearman (aman dari NaN jika kandidat < 3)
-    if len(kandidat) >= 3 and np.std(saw) > 0 and np.std(topsis) > 0:
-        rho, p_val = spearmanr(saw, topsis)
-        spearman_info = None if np.isnan(rho) else {"rho": round(float(rho), 4)}
-    else:
-        spearman_info = None
 
     # Urutkan ranking unik dari skor (dibulatkan 9 desimal untuk meredam galat floating point)
     hasil_df = kandidat.copy()
@@ -209,7 +200,6 @@ def rank_kos(
         "jumlah_tanpa_data": jumlah_tanpa_data,
         "tanpa_data_per_kriteria": tanpa_data_per_kriteria,
         "bobot": bobot,
-        "spearman": spearman_info,
         "hasil": output_list,
     }
 
@@ -225,6 +215,6 @@ if __name__ == "__main__":
         urutan_kriteria=["harga", "jarak_unpad_km", "k_mandi_dalam", "wifi", "cctv"],
         allow_campur=False,
     )
-    print(f"Total kandidat: {hasil_uji['total_kandidat']} | Spearman: {hasil_uji['spearman']}")
+    print(f"Total kandidat: {hasil_uji['total_kandidat']}")
     for item in hasil_uji["hasil"][:5]:
         print(f"#{item['rank']} | {item['nama']} | Rp {item['harga']:,.0f} | SAW: {item['skor_saw']} | TOPSIS: {item['skor_topsis']}")

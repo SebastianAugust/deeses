@@ -40,8 +40,6 @@ export type HasilPeringkat<K extends string> = {
   kriteria_dipakai: BobotKriteria<K>[];
   /** Urut rank SAW naik. Hanya kandidat yang datanya lengkap di semua kriteria terpasang. */
   hasil: HasilKos<K>[];
-  /** Spearman SAW vs TOPSIS; null kalau n < 3 atau salah satu skor konstan. Tidak pernah NaN. */
-  spearman: number | null;
   /** Jumlah kandidat (unik) yang dikecualikan karena data kosong di ≥ 1 kriteria terpasang. */
   jumlah_tanpa_data: number;
   /** Per kriteria terpasang: berapa kandidat yang datanya kosong di kriteria itu. */

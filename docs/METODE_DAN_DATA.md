@@ -2,7 +2,7 @@
 
 Dokumen ini hanya menjelaskan apa yang **benar-benar ada** di kode dan data per 6 Desember 2026:
 
-- Mesin web: `src/lib/peringkat.ts`, `src/lib/dss/*` (bobot, filter, metode, ranking, spearman), `src/lib/repo/mapper.ts`, `src/lib/validasi.ts`.
+- Mesin web: `src/lib/peringkat.ts`, `src/lib/dss/*` (bobot, filter, metode, ranking), `src/lib/repo/mapper.ts`, `src/lib/validasi.ts`.
 - Katalog kriteria ("lego"): `src/config/kriteria.ts`.
 - Model pembanding (Python, milik teman): `dss-model-kos-jatinangor/model_dss.py`.
 - Data: `dss-model-kos-jatinangor/data_bersih/kos_bersih.csv` (354 baris) dan `data_bersih/README.md`.
@@ -25,7 +25,6 @@ semua kos
                       → normalisasi min-max (atas kandidat berdata lengkap saja)
                       → SAW (peringkat utama) + TOPSIS (pembanding)
                       → urutan dan pemutus seri → peringkat 1..n
-                      → korelasi Spearman SAW vs TOPSIS
 ```
 
 - **F1 (budget):** kos lolos bila `harga ≤ budget` (`src/lib/dss/filter.ts`, `filter_kos` di Python).
@@ -61,7 +60,7 @@ $$\text{SAW}_i = \sum_j w_j \, r_{ij}$$
 
 Peringkat yang ditampilkan di web adalah peringkat SAW.
 
-## 5. TOPSIS (pembanding) dan korelasi Spearman
+## 5. TOPSIS (pembanding)
 
 TOPSIS yang dipakai adalah **varian min-max**, bukan TOPSIS standar Hwang & Yoon yang memakai normalisasi vektor (komentar di `src/lib/dss/metode.ts`). Matriksnya sama dengan SAW, jadi perbedaan SAW dan TOPSIS murni berasal dari cara agregasinya:
 
@@ -71,8 +70,6 @@ TOPSIS yang dipakai adalah **varian min-max**, bukan TOPSIS standar Hwang & Yoon
 4. C_i = d⁻_i / (d⁺_i + d⁻_i).
 
 Kasus tepi: 0 kandidat → tidak ada hasil; 1 kandidat → C = 1; d⁺ + d⁻ = 0 (semua kandidat identik) → C = 1.
-
-**Korelasi Spearman** (`src/lib/dss/spearman.ts`; `scipy.stats.spearmanr` di Python) mengukur seberapa sama urutan SAW dan urutan TOPSIS pada kandidat yang sama. Skor dibulatkan 9 desimal, diberi peringkat rata-rata (nilai seri mendapat rata-rata posisinya), lalu dihitung korelasi Pearson atas peringkat itu. Hasilnya `null` bila kandidat kurang dari 3 atau salah satu skor konstan. Spearman di sini adalah **cek konsistensi antar-metode**, bukan ukuran "benar/salahnya" rekomendasi. Nilai ditampilkan 4 desimal.
 
 ## 6. Aturan seri (peringkat unik 1..n)
 
@@ -139,7 +136,7 @@ Filter: tipe **putra**, budget **Rp 500.000**. Hanya 3 kos yang lolos, dan ketig
 - B: d⁺ = √(0,0122² + 0,2222²) = 0,2226; d⁻ = √(0,4878² + 0,1111²) = 0,5003 → C = 0,5003 / (0,2226 + 0,5003) = **0,6921**.
 - C: d⁺ = 0,6009; d⁻ = 0 → C = **0**.
 
-**Hasil:** peringkat SAW A (1) → B (2) → C (3); peringkat TOPSIS sama; Spearman = **1** (n = 3). Tidak ada seri, jadi pemutus harga/id tidak dipakai.
+**Hasil:** peringkat SAW A (1) → B (2) → C (3); peringkat TOPSIS sama. Tidak ada seri, jadi pemutus harga/id tidak dipakai.
 
 **Verifikasi:** angka di atas dihitung dan dicocokkan dengan tiga mesin: `rank_kos` di `model_dss.py`, mesin web `urutkanKos` (`src/lib/peringkat.ts`, lewat mapper baris yang sama), dan mesin eksak independen `audit/out_v2/skrip/dss_exact.py` (Decimal 60 digit). Skor mentah web dan Python identik bit per bit untuk contoh ini.
 
@@ -149,7 +146,7 @@ Catatan: titik B dan C berstatus "perkiraan", jadi jarak ke Unpad keduanya bisa 
 
 Dicek pada 18 rakitan (putra/putri/campur, budget Rp 600.000–Rp 3.500.000, 3–6 piece, termasuk "Lebih dekat ke Unpad/ITB", C2, dan C4) dengan data `kos_bersih.csv`. Skrip: `dss-model-kos-jatinangor/audit/out_v3/skrip/jalankan_paritas.ps1`; hasil lengkap: `audit/out_v3/paritas/hasil_paritas.md`.
 
-- Kandidat, jumlah data kosong (total dan per kriteria), bobot, skor SAW, TOPSIS, dan skor per kriteria: **sama di 18/18 rakitan** (selisih maksimum 2,2·10⁻¹⁶, toleransi 10⁻⁹). Spearman juga sama di 18/18.
+- Kandidat, jumlah data kosong (total dan per kriteria), bobot, skor SAW, TOPSIS, dan skor per kriteria: **sama di 18/18 rakitan** (selisih maksimum 2,2·10⁻¹⁶, toleransi 10⁻⁹).
 - Urutan peringkat: **sama di 18/18**. Termasuk rakitan **campur ≤ Rp 1.000.000** (kriteria harga, AC, kamar mandi dalam, CCTV = rakitan awal), yang di posisi 91–94 berisi empat kos seri penuh (SAW 0,414285717…, TOPSIS 0,239543554…, harga Rp 833.333,33); keempatnya diputus dengan id numerik di kedua sisi (649566 lebih dulu), lihat bagian 6.
 - Catatan: empat skrip audit lama di `dss-model-kos-jatinangor/audit/` (`golden_test.py`, `audit_data.py`, `bandingkan.py`, `sensitivitas.py`, dijalankan oleh `run_all.ps1`) dibuat untuk model lama (kriteria C3/C5–C8, berkas xlsx lama, dan fungsi `normalisasi_minmax` versi lama), sehingga kini gagal dijalankan (lihat `audit/out_v2/skrip_lama_v2.txt`). Skrip itu sudah usang dan tidak dipakai lagi; pengecekan kesesuaian memakai skrip `audit/out_v3` di atas.
 - Pembulatan tampilan 4 desimal bisa berbeda tepat di batas setengah: satu kos (id 18641054, rakitan putri ≤ Rp 1.500.000: listrik, bayar per bulan, harga) memiliki SAW 0,46845; web menampilkan 0,4685 (pembulatan setengah ke atas), Python 0,4684 (`round` Python atas nilai biner 0,46844999…). Peringkat tidak terpengaruh.

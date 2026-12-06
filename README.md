@@ -23,8 +23,8 @@ Isi `.env.local` mengikuti `.env.example` (URL Supabase + anon/publishable key).
 | `src/config/site.ts` | Nama tampilan, slug, deskripsi (satu sumber). |
 | `src/components/ui/logo.tsx` | Logo sementara (ganti logo cukup di sini). |
 | `src/config/kriteria.ts` | Katalog kriteria: kategori, jenis cost/benefit, kolom sumber, `tersedia`. |
-| `src/lib/dss/` | Engine murni: filter, eksklusi data kosong, rank-sum, min-max, SAW, TOPSIS, Spearman. |
-| `src/app/api/rank` | `POST {budget, tipe, kriteria: string[]}` → `{hasil, kriteria_dipakai, jumlah_tanpa_data, tanpa_data_per_kriteria, spearman}` |
+| `src/lib/dss/` | Engine murni: filter, eksklusi data kosong, rank-sum, min-max, SAW, TOPSIS. |
+| `src/app/api/rank` | `POST {budget, tipe, kriteria: string[]}` → `{hasil, kriteria_dipakai, jumlah_tanpa_data, tanpa_data_per_kriteria}` |
 | `src/app/api/kriteria` | `GET` → katalog kriteria tersedia, terkelompok per kategori. |
 | `design/` | `DESIGN.md` + mockup (09/10 = sistem lego kriteria). |
 

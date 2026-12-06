@@ -92,7 +92,6 @@ export function keRankResponse(h: HasilUrut): RankResponse {
     kriteria_dipakai: h.kriteria_dipakai,
     jumlah_tanpa_data: h.jumlah_tanpa_data,
     tanpa_data_per_kriteria: h.tanpa_data_per_kriteria,
-    spearman: h.spearman === null ? null : bulatkanTampilan(h.spearman),
   };
 }
 

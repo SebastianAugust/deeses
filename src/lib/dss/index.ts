@@ -6,19 +6,17 @@
  * Alur: filterKos (F1 budget, F2 tipe) → hitungPeringkat:
  *   kecualikan kandidat dengan data kosong di kriteria terpasang → bobot rank-sum
  *   (n = jumlah kriteria terpasang) → normalisasi min-max → SAW + TOPSIS (varian
- *   min-max) → ranking → Spearman.
+ *   min-max) → ranking.
  */
 import { bobotRankSum } from "./bobot";
 import { hitungSaw, hitungTopsisMinMax, nilaiBerhingga, normalisasiMinMax } from "./metode";
 import { rankDariUrutan, urutkanSaw, urutkanTopsis } from "./ranking";
-import { spearman } from "./spearman";
 import type { Alternatif, DefKriteria, HasilPeringkat } from "./tipe";
 
 export { bobotRankSum, bobotRankSumPosisi, cekUrutan, UrutanTidakValidError } from "./bobot";
 export { cocokTipe, filterKos, type OpsiFilter } from "./filter";
 export { hitungSaw, hitungTopsisMinMax, nilaiBerhingga, normalisasiMinMax } from "./metode";
 export { bulatkanTampilan, DESIMAL_BANDING, DESIMAL_TAMPILAN, untukBanding } from "./ranking";
-export { spearman } from "./spearman";
 export type { Alternatif, BobotKriteria, DefKriteria, HasilKos, HasilPeringkat } from "./tipe";
 
 /**
@@ -59,7 +57,7 @@ export function hitungPeringkat<K extends string>(
   const kriteria_dipakai = kriteria.map((k) => ({ kode: k.kode, bobot: bobot[k.kode] }));
   const { lengkap, jumlah_tanpa_data, tanpa_data_per_kriteria } = pisahkanTanpaData(kandidat, kriteria);
   const dasar = { bobot, kriteria_dipakai, jumlah_tanpa_data, tanpa_data_per_kriteria };
-  if (lengkap.length === 0) return { ...dasar, hasil: [], spearman: null };
+  if (lengkap.length === 0) return { ...dasar, hasil: [] };
 
   const norm = normalisasiMinMax(lengkap, kriteria);
   const saw = hitungSaw(norm, bobot);
@@ -80,6 +78,5 @@ export function hitungPeringkat<K extends string>(
       rank_topsis: rankTopsis[i],
       skor_kriteria: norm[i],
     })),
-    spearman: spearman(saw, topsis),
   };
 }

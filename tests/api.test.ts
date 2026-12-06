@@ -234,7 +234,7 @@ describe("kontrak POST /api/rank", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as RankResponse;
     expect(Object.keys(body).sort()).toEqual(
-      ["hasil", "jumlah_tanpa_data", "kriteria_dipakai", "spearman", "tanpa_data_per_kriteria"].sort(),
+      ["hasil", "jumlah_tanpa_data", "kriteria_dipakai", "tanpa_data_per_kriteria"].sort(),
     );
     expect(body.kriteria_dipakai).toEqual([
       { kode: "luas", bobot: 2 / 3 },

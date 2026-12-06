@@ -69,8 +69,6 @@ export type RankResponse = {
   jumlah_tanpa_data: number;
   /** Per kriteria terpasang: jumlah kos (lolos filter) yang datanya kosong. */
   tanpa_data_per_kriteria: Partial<Record<KodeKriteria, number>>;
-  /** Spearman SAW vs TOPSIS; null kalau < 3 kos atau skor konstan. */
-  spearman: number | null;
 };
 
 /** Item ringkas GET /api/kos (carousel). Nilai yang tidak ada di data = null. */

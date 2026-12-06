@@ -504,7 +504,6 @@ describe("peringkat dari baris (konteks sama untuk /api/rank dan /api/kos/[id])"
     expect(Math.abs(r.kriteria_dipakai.reduce((s, k) => s + k.bobot, 0) - 1)).toBeLessThan(1e-12);
     expect(r.jumlah_tanpa_data).toBe(1);
     expect(r.hasil).toHaveLength(3);
-    expect(r.spearman === null || Number.isFinite(r.spearman)).toBe(true);
   });
 
   it("/api/kos/[id] memakai rank & skor yang sama dengan /api/rank", () => {

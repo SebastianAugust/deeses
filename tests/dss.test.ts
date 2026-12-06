@@ -14,7 +14,6 @@ import {
   filterKos,
   hitungPeringkat,
   normalisasiMinMax,
-  spearman,
   type Alternatif,
   type DefKriteria,
   type HasilPeringkat,
@@ -73,7 +72,7 @@ function dekat(aktual: number, harapan: number) {
   expect(Math.abs(aktual - harapan)).toBeLessThanOrEqual(TOL);
 }
 
-/** Rank & rank_topsis harus permutasi 1..n, skor & Spearman tidak pernah NaN. */
+/** Rank & rank_topsis harus permutasi 1..n, skor tidak pernah NaN. */
 function cekInvarian<K extends string>(h: HasilPeringkat<K>) {
   const n = h.hasil.length;
   const satuSampaiN = Array.from({ length: n }, (_, i) => i + 1);
@@ -86,10 +85,6 @@ function cekInvarian<K extends string>(h: HasilPeringkat<K>) {
       expect(v).toBeGreaterThanOrEqual(0);
       expect(v).toBeLessThanOrEqual(1);
     }
-  }
-  if (h.spearman !== null) {
-    expect(Number.isNaN(h.spearman)).toBe(false);
-    expect(Math.abs(h.spearman)).toBeLessThanOrEqual(1);
   }
   dekat(
     h.kriteria_dipakai.reduce((s, k) => s + k.bobot, 0),
@@ -189,14 +184,13 @@ describe("bobot rank-sum", () => {
 
 // ---------------------------------------------------------------------------
 describe("kasus tepi", () => {
-  it("0 kandidat → hasil kosong, Spearman null", () => {
+  it("0 kandidat → hasil kosong", () => {
     const h = hitungPeringkat([], DEF_K3);
     expect(h.hasil).toEqual([]);
-    expect(h.spearman).toBeNull();
     dekat(Object.values(h.bobot).reduce((s, x) => s + x, 0), 1);
   });
 
-  it("1 kandidat → semua skor 1, rank 1, Spearman null", () => {
+  it("1 kandidat → semua skor 1, rank 1", () => {
     const h = hitungPeringkat([alt("A", 900_000, 0.7, 0.4)], DEF_K3);
     expect(h.hasil).toHaveLength(1);
     const [x] = h.hasil;
@@ -204,16 +198,14 @@ describe("kasus tepi", () => {
     dekat(x.skor_saw, 1); // ½ + ⅓ + ⅙ = 0,9999999999999999 di float
     dekat(x.skor_topsis, 1);
     expect(x.skor_kriteria).toEqual({ K1: 1, K2: 1, K3: 1 });
-    expect(h.spearman).toBeNull();
   });
 
-  it("2 kandidat → skor_kriteria hanya 0/1, rank unik, Spearman null (bukan NaN)", () => {
+  it("2 kandidat → skor_kriteria hanya 0/1, rank unik", () => {
     const h = hitungPeringkat([alt("A", 900_000, 0.5, 0.2), alt("B", 700_000, 1.5, 0.8)], DEF_K3);
     cekInvarian(h);
     for (const x of h.hasil) {
       for (const v of Object.values(x.skor_kriteria)) expect([0, 1]).toContain(v);
     }
-    expect(h.spearman).toBeNull();
     // B murah (K1, bobot 1/2) + fasilitas (K3, 1/3) = 5/6; A dekat (K2, 1/6)
     expect(h.hasil.map((x) => x.id)).toEqual(["B", "A"]);
     dekat(h.hasil[0].skor_saw, 5 / 6);
@@ -236,7 +228,6 @@ describe("kasus tepi", () => {
       dekat(x.skor_saw, 1);
       dekat(x.skor_topsis, 1);
     }
-    expect(h.spearman).toBeNull(); // skor konstan
   });
 
   it("SAW seri hanya beda galat float (0,49999999999999994 vs 0,5) dianggap seri", () => {
@@ -324,34 +315,15 @@ describe("kriteria dinamis (lego)", () => {
     expect(tanpaK3.hasil.map((x) => x.id)).toContain("tanpa-k3");
   });
 
-  it("semua kandidat kosong → hasil [], Spearman null", () => {
+  it("semua kandidat kosong → hasil []", () => {
     const h = hitungPeringkat([{ id: "x", harga: 1, nilai: {} }] as Alternatif<K3>[], DEF_K3);
     expect(h.hasil).toEqual([]);
-    expect(h.spearman).toBeNull();
     expect(h.jumlah_tanpa_data).toBe(1);
   });
 });
 
 // ---------------------------------------------------------------------------
-describe("Spearman", () => {
-  it("null untuk n < 3, panjang beda, skor konstan, atau nilai tak berhingga", () => {
-    expect(spearman([], [])).toBeNull();
-    expect(spearman([0.2, 0.3], [0.1, 0.4])).toBeNull();
-    expect(spearman([1, 2, 3], [1, 2])).toBeNull();
-    expect(spearman([0.5, 0.5, 0.5], [1, 2, 3])).toBeNull();
-    expect(spearman([1, 2, 3], [Number.NaN, 2, 3])).toBeNull();
-  });
-
-  it("nilai yang diketahui", () => {
-    expect(spearman([1, 2, 3, 4, 5], [10, 20, 30, 40, 50])).toBe(1);
-    expect(spearman([1, 2, 3, 4, 5], [5, 4, 3, 2, 1])).toBe(-1);
-    // Σd² = 4 → ρ = 1 − 6·4/(5·24) = 0,8
-    expect(spearman([1, 2, 3, 4, 5], [2, 1, 4, 3, 5])).toBeCloseTo(0.8, 12);
-  });
-});
-
-// ---------------------------------------------------------------------------
-describe("properti acak: rank selalu unik, Spearman tidak pernah NaN", () => {
+describe("properti acak: rank selalu unik, skor tidak pernah NaN", () => {
   /** PRNG deterministik (mulberry32) supaya tes stabil. */
   function prng(seed: number) {
     let a = seed >>> 0;
@@ -383,7 +355,6 @@ describe("properti acak: rank selalu unik, Spearman tidak pernah NaN", () => {
       expect(h.hasil).toHaveLength(n);
       expect(h.kriteria_dipakai.map((k) => k.kode)).toEqual(rakitan);
       cekInvarian(h);
-      if (n < 3) expect(h.spearman).toBeNull();
     }
   });
 });

@@ -24,7 +24,6 @@ type KasusParitas = {
     bobot: Record<string, number>;
     jumlah_tanpa_data: number;
     tanpa_data_per_kriteria: Record<string, number>;
-    spearman: number | null;
   };
 };
 
@@ -53,9 +52,6 @@ describe("paritas mesin web vs model_dss.py (data_bersih/kos_bersih.csv)", () =>
       }
       expect(h.jumlah_tanpa_data).toBe(e.jumlah_tanpa_data);
       expect(h.tanpa_data_per_kriteria).toEqual(e.tanpa_data_per_kriteria);
-
-      if (e.spearman === null) expect(h.spearman).toBeNull();
-      else expect(Math.abs((h.spearman ?? NaN) - e.spearman)).toBeLessThanOrEqual(TOL);
     });
   }
 

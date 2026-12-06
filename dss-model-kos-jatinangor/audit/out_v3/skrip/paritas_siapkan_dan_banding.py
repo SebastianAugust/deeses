@@ -12,7 +12,6 @@ sys.dont_write_bytecode = True
 import json, math
 from pathlib import Path
 import numpy as np, pandas as pd
-from scipy.stats import spearmanr
 
 MODE = sys.argv[1]
 ROOT = Path(sys.argv[2]).resolve()
@@ -79,7 +78,6 @@ def jalankan_py(tipe, budget, kodes):
     bobot = m.hitung_bobot_ranksum(kol)
     kand = m.filter_kos(DF, budget, tipe, allow_campur=False).dropna(subset=kol).reset_index(drop=True)
     raw = {}
-    rho_raw = None
     if len(kand):
         norm = m.normalisasi_minmax(kand, kol)
         s = m.hitung_saw(norm, bobot, kol)
@@ -89,10 +87,6 @@ def jalankan_py(tipe, budget, kodes):
                 "saw": float(s[i]), "topsis": float(t[i]), "harga": float(kand.loc[i, "harga"]),
                 "skor_kriteria": {k: float(norm.loc[i, KOLOM[k]]) for k in kodes},
             }
-        s9, t9 = np.round(s, 9), np.round(t, 9)
-        if len(kand) >= 3 and np.std(s9) > 0 and np.std(t9) > 0:
-            r, _ = spearmanr(s9, t9)
-            rho_raw = None if np.isnan(r) else float(r)
     return {
         "urutan_id": [r["id"] for r in out["hasil"]],
         "rank": {r["id"]: r["rank"] for r in out["hasil"]},
@@ -101,8 +95,6 @@ def jalankan_py(tipe, budget, kodes):
         "bobot": {k: out["bobot"][KOLOM[k]] for k in kodes},
         "jumlah_tanpa_data": out["jumlah_tanpa_data"],
         "tanpa_data_per_kriteria": {k: out["tanpa_data_per_kriteria"][KOLOM[k]] for k in kodes},
-        "spearman": out["spearman"],
-        "spearman_raw": rho_raw,
         "total_kandidat": out["total_kandidat"],
     }
 
@@ -166,10 +158,6 @@ for sid, tipe, budget, kodes in SKENARIO:
     # urutan web bila id dibanding sebagai ANGKA (simulasi; src tidak diubah)
     w_numerik = sorted(w["raw"], key=lambda h: (-r9(h["saw"]), -r9(h["topsis"]), h["harga"], int(h["id"])))
     sama_bila_numerik = [h["id"] for h in w_numerik] == p_ids
-    sp_p, sp_w = p["spearman_raw"], w["spearman_raw"]
-    sp_ok = (sp_p is None and sp_w is None) or (sp_p is not None and sp_w is not None and abs(sp_p - sp_w) <= TOL)
-    sp4_ok = ((p["spearman"] is None and w["resp_spearman"] is None)
-              or (p["spearman"] is not None and w["resp_spearman"] is not None and abs(p["spearman"]["rho"] - w["resp_spearman"]) < 1e-12))
     beda4 = 0
     for h in w["resp_4dp"]:
         s4 = p["skor_4dp"].get(h["id"])
@@ -184,18 +172,16 @@ for sid, tipe, budget, kodes in SKENARIO:
         "urutan_sama": urutan_sama, "posisi_beda": len(beda_pos), "rank_beda": rank_beda,
         "beda_hanya_karena_pemutus_id": (not urutan_sama) and hanya_id,
         "urutan_sama_bila_web_pakai_id_numerik": sama_bila_numerik,
-        "spearman_py": sp_p, "spearman_web": sp_w, "spearman_ok_1e9": sp_ok, "spearman_4dp_ok": sp4_ok,
         "skor_4dp_beda": beda4, "contoh_beda": contoh, "catatan": cat,
     })
 
 (HERE / "hasil_paritas.json").write_text(json.dumps(baris_tabel, indent=1), encoding="utf-8")
-L = ["| # | tipe | budget | kriteria | kandidat | tanpa data | skor ≤1e-9 | maks Δ SAW | maks Δ TOPSIS | urutan sama | posisi beda | sama bila id numerik | Spearman sama |",
-     "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+L = ["| # | tipe | budget | kriteria | kandidat | tanpa data | skor ≤1e-9 | maks Δ SAW | maks Δ TOPSIS | urutan sama | posisi beda | sama bila id numerik |",
+     "|---|---|---|---|---|---|---|---|---|---|---|---|"]
 for r in baris_tabel:
     L.append(f"| {r['id']} | {r['tipe']} | {r['budget']:,} | {', '.join(r['kriteria'])} | {r['kandidat']} | {r['tanpa_data']} | "
              f"{'ya' if r['skor_ok_1e9'] and r['himpunan_sama'] and r['tanpa_data_sama'] else 'TIDAK'} | {r['maks_selisih_saw']:.1e} | {r['maks_selisih_topsis']:.1e} | "
-             f"{'ya' if r['urutan_sama'] else 'TIDAK'} | {r['posisi_beda']} | {'ya' if r['urutan_sama_bila_web_pakai_id_numerik'] else 'TIDAK'} | "
-             f"{'ya' if r['spearman_ok_1e9'] and r['spearman_4dp_ok'] else 'TIDAK'} |")
+             f"{'ya' if r['urutan_sama'] else 'TIDAK'} | {r['posisi_beda']} | {'ya' if r['urutan_sama_bila_web_pakai_id_numerik'] else 'TIDAK'} |")
 (HERE / "hasil_paritas.md").write_text("\n".join(L), encoding="utf-8")
 print("\n".join(L))
 print("\nringkas: skenario", len(baris_tabel),
@@ -203,7 +189,6 @@ print("\nringkas: skenario", len(baris_tabel),
       "| urutan sama", sum(r["urutan_sama"] for r in baris_tabel),
       "| beda hanya pemutus id", sum(r["beda_hanya_karena_pemutus_id"] for r in baris_tabel),
       "| sama bila id numerik", sum(r["urutan_sama_bila_web_pakai_id_numerik"] for r in baris_tabel),
-      "| spearman ok", sum(r["spearman_ok_1e9"] and r["spearman_4dp_ok"] for r in baris_tabel),
       "| bobot maks", max(r["maks_selisih_bobot"] for r in baris_tabel),
       "| 4dp beda", sum(r["skor_4dp_beda"] for r in baris_tabel),
       "| validasi ok", sum(r["validasi_ok"] for r in baris_tabel))

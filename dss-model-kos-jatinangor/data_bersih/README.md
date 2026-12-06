@@ -15,7 +15,7 @@ Data kos ini untuk tugas kuliah dan **tidak semuanya terverifikasi**. Web, lapor
 Catatan: hasil geokoder berasal dari Google; aturan penyimpanan koordinat/alamat hasil Google untuk proyek ini **belum diverifikasi**.
 
 ## Arti nilai 0 pada kolom fasilitas
-`0` = **tidak tercantum** (bisa tidak ada, bisa tidak diketahui), bukan "pasti tidak ada". Contoh: 65 kos punya `k_mandi_dalam=0` tapi `shower=1`. Di web ditampilkan "-"; di SAW tetap dihitung 0. `termasuk_listrik=0` = "tidak termasuk".
+`0` = **tidak tercantum** (bisa tidak ada, bisa tidak diketahui), bukan "pasti tidak ada". Contoh: 63 kos punya `k_mandi_dalam=0` tapi `shower=1`. Di web ditampilkan "-"; di SAW tetap dihitung 0. `termasuk_listrik=0` = "tidak termasuk".
 
 ## Yang dibersihkan
 - **354 kos** dari 357 (Supabase 360): dibuang Haffair (Rancaekek), Fengsui (Cileunyi), Nasution (tutup permanen) dan 3 rumah kontrakan (hanya ada di Supabase).

@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+LAPORAN_MALAM.md
+dss-model-kos-jatinangor/data_bersih/uji20.kmz
+dss-model-kos-jatinangor/data_bersih/kos_untuk_mymaps_uji20.csv

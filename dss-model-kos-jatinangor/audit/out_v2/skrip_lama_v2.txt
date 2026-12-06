@@ -13,7 +13,7 @@ EXIT CODE: 0
 ##### audit/golden_test.py
     main()
     ~~~~^^
-  File "C:\Users\Sebastian\AppData\Local\Temp\claude\f5d69de29c0853c0\5f71be25-c210-4e44-a35a-cca1d3fcea3c\scratchpad\run\audit\golden_test.py", line 195, in main
+  File "<PATH_LOKAL>\audit\golden_test.py", line 195, in main
     nd = m.normalisasi_minmax(df)
 TypeError: normalisasi_minmax() missing 1 required positional argument: 'urutan_kriteria'
 EXIT CODE: 1
@@ -21,22 +21,22 @@ EXIT CODE: 1
 ##### audit/audit_data.py
     ) as handle:
     ^
-  File "C:\codes\Semester 5\dss\dss-model-kos-jatinangor\audit\.venv\Lib\site-packages\pandas\io\common.py", line 954, in get_handle
+  File "<PATH_LOKAL>\dss-model-kos-jatinangor\audit\.venv\Lib\site-packages\pandas\io\common.py", line 954, in get_handle
     handle = open(handle, ioargs.mode)
-FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Sebastian\\AppData\\Local\\Temp\\claude\\f5d69de29c0853c0\\5f71be25-c210-4e44-a35a-cca1d3fcea3c\\scratchpad\\run\\dataset_kos_mamikos.xlsx'
+FileNotFoundError: [Errno 2] No such file or directory: '<PATH_LOKAL>\\dataset_kos_mamikos.xlsx'
 EXIT CODE: 1
 
 ##### audit/bandingkan.py
-  File "C:\Users\Sebastian\AppData\Local\Temp\claude\f5d69de29c0853c0\5f71be25-c210-4e44-a35a-cca1d3fcea3c\scratchpad\run\model_dss.py", line 142, in rank_kos
+  File "<PATH_LOKAL>\model_dss.py", line 142, in rank_kos
     bobot = hitung_bobot_ranksum(urutan_kriteria)
-  File "C:\Users\Sebastian\AppData\Local\Temp\claude\f5d69de29c0853c0\5f71be25-c210-4e44-a35a-cca1d3fcea3c\scratchpad\run\model_dss.py", line 90, in hitung_bobot_ranksum
+  File "<PATH_LOKAL>\model_dss.py", line 90, in hitung_bobot_ranksum
     raise ValueError(f"Kriteria '{k}' tidak ada di katalog.")
 ValueError: Kriteria 'C3' tidak ada di katalog.
 EXIT CODE: 1
 
 ##### audit/sensitivitas.py
     ~~~~^^
-  File "C:\Users\Sebastian\AppData\Local\Temp\claude\f5d69de29c0853c0\5f71be25-c210-4e44-a35a-cca1d3fcea3c\scratchpad\run\audit\sensitivitas.py", line 114, in main
+  File "<PATH_LOKAL>\audit\sensitivitas.py", line 114, in main
     assert abs(max(h["skor_saw"] for h in ri["hasil"]) - s.max()) < 1e-12
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError

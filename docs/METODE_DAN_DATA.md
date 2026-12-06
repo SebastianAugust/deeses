@@ -85,7 +85,7 @@ Urutan peringkat SAW (`urutkanSaw` di `src/lib/dss/ranking.ts`; `sort_values` di
 
 Skor SAW dan TOPSIS **dibandingkan setelah dibulatkan 9 desimal**, supaya galat floating point tidak memecah seri palsu (contoh nyata di bagian 8: 0,9999999999999999 dianggap sama dengan 1). Pembulatan 4 desimal hanya untuk tampilan. Web juga menghitung peringkat TOPSIS dengan urutan TOPSIS → SAW → harga → id.
 
-Catatan perbedaan: pada langkah 4, web membandingkan id sebagai **teks** (`bandingId`), Python sebagai **angka**. Ini hanya berpengaruh bila dua kos seri penuh (SAW, TOPSIS, dan harga sama); lihat bagian 9.
+Pemutus seri id (langkah 4) membandingkan id secara **numerik**, di web maupun di Python (`bandingId` di `src/lib/dss/ranking.ts`; kolom `_id_num` di `model_dss.py`). Di web: bila kedua id bilangan bulat aman, keduanya dibandingkan sebagai angka ("649566" sebelum "15839048"); selain itu dibandingkan sebagai teks, dan id numerik didahulukan dari id non-numerik. Semua id di `kos_bersih.csv` numerik, jadi hasil web dan Python sama. Langkah ini hanya berpengaruh bila dua kos seri penuh (SAW, TOPSIS, dan harga sama); lihat bagian 9.
 
 ## 7. Data kosong, arti nilai 0, dan sistem "lego"
 
@@ -150,7 +150,8 @@ Catatan: titik B dan C berstatus "perkiraan", jadi jarak ke Unpad keduanya bisa 
 Dicek pada 18 rakitan (putra/putri/campur, budget Rp 600.000–Rp 3.500.000, 3–6 piece, termasuk "Lebih dekat ke Unpad/ITB", C2, dan C4) dengan data `kos_bersih.csv`. Skrip: `dss-model-kos-jatinangor/audit/out_v3/skrip/jalankan_paritas.ps1`; hasil lengkap: `audit/out_v3/paritas/hasil_paritas.md`.
 
 - Kandidat, jumlah data kosong (total dan per kriteria), bobot, skor SAW, TOPSIS, dan skor per kriteria: **sama di 18/18 rakitan** (selisih maksimum 2,2·10⁻¹⁶, toleransi 10⁻⁹). Spearman juga sama di 18/18.
-- Urutan peringkat: **sama di 17/18**. Satu rakitan (**campur ≤ Rp 1.000.000**, kriteria harga, AC, kamar mandi dalam, CCTV = rakitan awal) berbeda di posisi 91–94 karena empat kos seri penuh (SAW 0,414285717…, TOPSIS 0,239543554…, harga Rp 833.333,33) diputus dengan id: web membandingkan id sebagai teks ("15839048" < "17136764" < "59761333" < "649566"), Python sebagai angka (649566 lebih dulu). Bila id dibandingkan sebagai angka, ke-18 rakitan identik.
+- Urutan peringkat: **sama di 18/18**. Termasuk rakitan **campur ≤ Rp 1.000.000** (kriteria harga, AC, kamar mandi dalam, CCTV = rakitan awal), yang di posisi 91–94 berisi empat kos seri penuh (SAW 0,414285717…, TOPSIS 0,239543554…, harga Rp 833.333,33); keempatnya diputus dengan id numerik di kedua sisi (649566 lebih dulu), lihat bagian 6.
+- Catatan: empat skrip audit lama di `dss-model-kos-jatinangor/audit/` (`golden_test.py`, `audit_data.py`, `bandingkan.py`, `sensitivitas.py`, dijalankan oleh `run_all.ps1`) dibuat untuk model lama (kriteria C3/C5–C8, berkas xlsx lama, dan fungsi `normalisasi_minmax` versi lama), sehingga kini gagal dijalankan (lihat `audit/out_v2/skrip_lama_v2.txt`). Skrip itu sudah usang dan tidak dipakai lagi; pengecekan kesesuaian memakai skrip `audit/out_v3` di atas.
 - Pembulatan tampilan 4 desimal bisa berbeda tepat di batas setengah: satu kos (id 18641054, rakitan putri ≤ Rp 1.500.000: listrik, bayar per bulan, harga) memiliki SAW 0,46845; web menampilkan 0,4685 (pembulatan setengah ke atas), Python 0,4684 (`round` Python atas nilai biner 0,46844999…). Peringkat tidak terpengaruh.
 
 ## 10. Keterbatasan data

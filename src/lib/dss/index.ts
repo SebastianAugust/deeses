@@ -1,7 +1,7 @@
 /**
  * Inti DSS kos Jatinangor — fungsi MURNI (tanpa I/O, tanpa Next.js).
  * Diverifikasi terhadap golden test dari audit model Python
- * (tests/fixtures/golden-dss.json, asal: dss-model-kos-jatinangor/audit/golden_test.json).
+ * (tests/fixtures/golden-dss.json; asalnya golden_test.json audit lama, sudah tidak ada di repo).
  *
  * Alur: filterKos (F1 budget, F2 tipe) → hitungPeringkat:
  *   kecualikan kandidat dengan data kosong di kriteria terpasang → bobot rank-sum

@@ -14,10 +14,13 @@
  * pernah tampil di UI dan ditolak oleh API.
  *
  * Sengaja TIDAK dijadikan piece:
- * - C3 "akses layanan" (kolom lama yang masih ada di tabel): proksi sintetis dari
+ * - C3 "akses layanan" (kolom lama, sudah dihapus dari tabel): proksi sintetis dari
  *   jarak ke kampus, bukan data layanan (AUDIT.md T01).
- * - C5–C8: skor komposit rata-rata beberapa kolom fasilitas; isinya tidak sesuai
- *   label (AUDIT.md T15). Kolom fasilitas mentahnya dipakai langsung di bawah.
+ * - C5–C8 (kolom lama, sudah dihapus dari tabel): skor komposit rata-rata beberapa
+ *   kolom fasilitas; isinya tidak sesuai label (AUDIT.md T15). Kolom fasilitas
+ *   mentahnya dipakai langsung di bawah.
+ * Kolom duplikat lama C1 (= harga), C2 (= jarak_kampus_km), C4 (= luas_kamar_m2)
+ * tidak dirujuk; piece membaca nama kolom barunya.
  * - `pembayaran_per_tahun` ("Bisa bayar per tahun"): hampir semua kos menerimanya, jadi tidak
  *   membedakan kos satu dengan yang lain. Kolomnya tetap dibaca mapper (tanpa migrasi DB),
  *   hanya tidak jadi piece dan tidak ditampilkan sebagai fasilitas.

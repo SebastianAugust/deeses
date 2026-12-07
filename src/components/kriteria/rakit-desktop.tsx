@@ -534,7 +534,7 @@ export function RakitDesktop({ filter, rakitan }: { filter: FilterState; rakitan
               <div
                 ref={refRak}
                 className={cn(
-                  "flex min-h-[300px] flex-col gap-3.5 rounded-[20px] border-2 p-[18px] shadow-[0_8px_30px_rgba(29,95,209,0.08)] transition-colors duration-150",
+                  "flex min-h-[300px] flex-none flex-col gap-3.5 rounded-[20px] border-2 p-[18px] shadow-[0_8px_30px_rgba(29,95,209,0.08)] transition-colors duration-150",
                   menyeret ? "border-dashed border-accent" : "border-solid border-line",
                   zonaAktif ? "bg-[#EEF4FE]" : "bg-white",
                 )}

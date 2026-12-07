@@ -103,9 +103,9 @@ Menurut `data_bersih/README.md`, nilai `0` berarti **tidak tercantum** di iklan 
 - **21 piece tersedia** (kolomnya ada di data dan nilainya tidak konstan): harga, listrik termasuk, bisa bayar per bulan; lebih dekat ke Unpad, lebih dekat ke ITB, dekat salah satu kampus (`jarak_kampus_km`); luas kamar (`luas_kamar_m2`), kamar mandi dalam, AC, air panas, jendela, shower, kloset duduk, TV; CCTV, penjaga; parkir motor, parkir mobil, Wi-Fi, ruang tamu, ruang jemur.
 - **8 piece belum tersedia** karena kolomnya belum ada: deposit, jarak ke minimarket, jarak ke pasar, furnitur, akses 24 jam, dapur, jam malam, aturan tamu. Piece ini tidak tampil di UI dan ditolak API. Kategori Aturan tidak tampil karena belum punya piece yang tersedia.
 - Pengguna memasang **1–12 piece** (`MAKS_KRITERIA = 12`). Di atas 8 piece (`BATAS_PERINGATAN_KRITERIA`) UI memberi peringatan bahwa bobot terbawah sudah sangat kecil.
-- Kolom duplikat lama sudah dihapus dari data: C1 (sama persis dengan `harga`) dan C4 (sama persis dengan `luas_kamar_m2`); C2 diganti nama menjadi `jarak_kampus_km`. Migrasi tabel Supabase: `supabase/migrasi_rename_c_kolom.sql`.
+- Kolom duplikat lama sudah dihapus dari data: C1 (sama persis dengan `harga`) dan C4 (sama persis dengan `luas_kamar_m2`); C2 diganti nama menjadi `jarak_kampus_km`. Migrasi tabel Supabase: `supabase/migrasi_rename_c_kolom.sql` (fase 1, menambah `jarak_kampus_km`), lalu `supabase/migrasi_drop_c2_c4.sql` (menghapus "C2" dan "C4", dijalankan setelah kode baru ter-deploy).
 - Rakitan awal: harga, AC, kamar mandi dalam, CCTV. Piece jarak dan luas sengaja tidak jadi default karena nilainya perkiraan.
-- Sengaja **bukan** piece: C3 (proksi sintetis dari jarak ke kampus), C5–C8 (skor komposit yang isinya tidak sesuai label), dan `pembayaran_per_tahun`. Komentar di katalog menyebut alasannya "hampir semua kos menerimanya"; di data, 251 dari 354 kos (70,9 %) bernilai 1.
+- Sengaja **bukan** piece: C3 (proksi sintetis dari jarak ke kampus), C5–C8 (skor komposit yang isinya tidak sesuai label); kolom-kolom ini sudah dihapus dari tabel, dan `pembayaran_per_tahun`. Komentar di katalog menyebut alasannya "hampir semua kos menerimanya"; di data, 251 dari 354 kos (70,9 %) bernilai 1.
 
 ## 8. Contoh perhitungan dengan data asli
 

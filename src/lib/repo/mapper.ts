@@ -3,7 +3,8 @@
  * dites di tests/data.test.ts dengan fixture baris.
  *
  * Nilai kriteria dibaca dari kolom mentah yang ditunjuk katalog
- * (src/config/kriteria.ts, field `sumber`). Kolom komposit C3, C5–C8 tidak dipakai.
+ * (src/config/kriteria.ts, field `sumber`). Jarak terdekat dibaca dari jarak_kampus_km
+ * dan luas dari luas_kamar_m2 (dulu kolom "C2"/"C4"). Kolom lama C1–C8 tidak dibaca.
  * Nilai yang tidak ada TIDAK dikarang: diisi null (kos lalu dikecualikan di DSS
  * hanya bila kriteria itu dipasang).
  */

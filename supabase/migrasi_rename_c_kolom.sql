@@ -3,6 +3,9 @@
 -- Hapus kolom duplikat "C1" dan "C4", ganti nama "C2" menjadi jarak_kampus_km
 -- pada tabel public.kos.
 --
+-- CATATAN: FASE 2 di bawah sudah digantikan supabase/migrasi_drop_c2_c4.sql. Kolom "C1"
+-- sudah dihapus dari tabel, jadi FASE 2 di sini akan gagal; pakai file itu.
+--
 -- TIDAK dijalankan otomatis. Jalankan sendiri di Supabase > SQL Editor, per fase,
 -- dan BACA hasil setiap query verifikasi sebelum lanjut.
 --

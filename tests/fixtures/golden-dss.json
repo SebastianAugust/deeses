@@ -1,5 +1,5 @@
 {
-  "sumber": "Disalin & disesuaikan dari dss-model-kos-jatinangor/audit/golden_test.json (audit 16-11-2026). harga = nilai K1. TOPSIS = varian min-max. rank_topsis diturunkan dari expected.skor_topsis (TOPSIS turun -> SAW turun -> harga naik -> id naik).",
+  "sumber": "Disalin & disesuaikan dari golden_test.json audit 16-11-2026 (folder audit lama, sudah tidak ada di repo). harga = nilai K1. TOPSIS = varian min-max. rank_topsis diturunkan dari expected.skor_topsis (TOPSIS turun -> SAW turun -> harga naik -> id naik).",
   "toleransi": 1e-09,
   "kasus": {
     "utama_3x3": {

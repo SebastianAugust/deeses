@@ -7,7 +7,7 @@ Model teman (`../model_dss.py`) hanya disesuaikan nama kolomnya (lihat "Kolom" d
 - `luas_kamar_m2`: luas kamar (m²). Kolom duplikat lama `C4` (sama persis) sudah dihapus.
 - `jarak_kampus_km`: jarak ke kampus terdekat = min(`jarak_unpad_km`, `jarak_itb_km`); dulu bernama `C2`.
 - `C3`, `C5`–`C8` (skor sintetis/komposit lama) tidak ada di CSV ini dan tidak dipakai sebagai kriteria.
-- Perubahan nama di tabel Supabase: `../../supabase/migrasi_rename_c_kolom.sql` (dua fase).
+- Perubahan nama di tabel Supabase: `../../supabase/migrasi_rename_c_kolom.sql` fase 1 (menambah `jarak_kampus_km`), lalu `../../supabase/migrasi_drop_c2_c4.sql` (menghapus `C2` dan `C4`, setelah kode baru ter-deploy).
 
 ## Status data: sebagian SIMULASI / PERKIRAAN
 Data kos ini untuk tugas kuliah dan **tidak semuanya terverifikasi**. Web, laporan, dan README harus menyebutnya.
@@ -35,7 +35,8 @@ Catatan: hasil geokoder berasal dari Google; aturan penyimpanan koordinat/alamat
 1. Ekspor tabel `public.kos` dari Supabase ke CSV sebagai cadangan.
 2. Supabase > SQL Editor: preflight di kepala `migrasi.sql`, lalu seluruh `migrasi.sql`. Hasil akhir: `jumlah = 354`, `nama_unik = 354`, `tanpa_status = 0`.
 3. Jalankan `jarak.sql` di SQL Editor.
-4. Ganti nama kolom: `supabase/migrasi_rename_c_kolom.sql` fase 1 (sebelum deploy kode baru), fase 2 (sesudah deploy dicek).
+4. Ganti nama kolom: `supabase/migrasi_rename_c_kolom.sql` fase 1 (sebelum deploy kode baru). `C1`, `C3`, `C5`–`C8` sudah dihapus dari tabel.
+5. Sesudah kode baru ter-deploy dan dicek: `supabase/migrasi_drop_c2_c4.sql` (menghapus `C2` dan `C4`; menggantikan fase 2 di file rename).
 
 `migrasi.sql` dan `jarak.sql` sudah ditulis ulang memakai nama kolom baru (`luas_kamar_m2`, `jarak_kampus_km`); nilai datanya tidak berubah.
 

@@ -75,15 +75,15 @@ export const LABEL_FASILITAS: Record<Fasilitas, { label: string; grup: "kamar" |
 export const KOLOM_FOTO = ["foto_url_1", "foto_url_2", "foto_url_3", "foto_url_4", "foto_url_5"] as const;
 export const MAKS_FOTO = KOLOM_FOTO.length;
 
-/** Alamat placeholder dari prepare_data.py — bukan alamat asli. */
+/** Alamat placeholder di data lama — bukan alamat asli. */
 const ALAMAT_PLACEHOLDER = "jatinangor, sumedang";
 
 /**
- * Nilai C2 hasil imputasi median di prepare_data.py (data LAMA).
- * Hanya dipakai untuk baris tanpa koordinat_status: data bersih menghitung C2
- * ulang sebagai jarak rute, jadi 1,1 di sana nilai asli, bukan imputasi.
+ * Nilai jarak ke kampus hasil imputasi median di data LAMA.
+ * Hanya dipakai untuk baris tanpa koordinat_status: data bersih menghitung
+ * jarak_kampus_km ulang sebagai jarak rute, jadi 1,1 di sana nilai asli, bukan imputasi.
  */
-const C2_IMPUTASI = 1.1;
+const JARAK_IMPUTASI_LAMA = 1.1;
 
 /** Baris mentah dari Supabase (select *). */
 export type BarisKos = Record<string, unknown>;
@@ -97,7 +97,7 @@ export type Kos = {
   lng: number | null;
   /** Mutu titik lat/lng; null = kolom tidak ada / nilai tak dikenal. */
   koordinat_status: KoordinatStatus | null;
-  /** "tidak_tercantum" = C4 kosong karena listing tidak menyebut ukuran kamar. */
+  /** "tidak_tercantum" = luas_kamar_m2 kosong karena listing tidak menyebut ukuran kamar. */
   luas_status: LuasStatus | null;
   /** "tahun_dibagi_12" = harga dihitung dari tarif tahunan ÷ 12. */
   basis_harga: BasisHarga | null;
@@ -107,14 +107,14 @@ export type Kos = {
   harga: number | null;
   /** Nilai mentah per kriteria tersedia (kolom dari katalog). null = tidak ada / bukan angka. */
   nilai: Partial<Record<KodeKriteria, number | null>>;
-  /** = C2 (terdekat dari jarak_unpad_km dan jarak_itb_km). */
+  /** = jarak_kampus_km (terdekat dari jarak_unpad_km dan jarak_itb_km). */
   jarak_km: number | null;
   /** Perkiraan jarak rute (km) ke Unpad / ITB; null = kolom tidak ada, kosong, atau tidak valid. */
   jarak_unpad_km: number | null;
   jarak_itb_km: number | null;
-  /** Heuristik data lama: C2 persis 1,1 (median imputasi) pada baris tanpa koordinat_status. */
+  /** Heuristik data lama: jarak_kampus_km persis 1,1 (median imputasi) pada baris tanpa koordinat_status. */
   jarak_imputasi: boolean;
-  /** = C4. */
+  /** = luas_kamar_m2. */
   luas_m2: number | null;
   url: string | null;
   /** Foto pertama (= foto_urls[0]) atau null. */
@@ -169,7 +169,7 @@ export function keDaftarFoto(nilai: readonly unknown[]): string[] {
   return hasil;
 }
 
-/** Ambil kolom; tabel bisa menamai C1 atau c1 tergantung cara dibuat. */
+/** Ambil kolom; bila nama persisnya tidak ada, dicoba versi huruf kecilnya (mis. "Harga" → "harga"). */
 function kolom(baris: BarisKos, nama: string): unknown {
   if (nama in baris) return baris[nama];
   return baris[nama.toLowerCase()];
@@ -240,7 +240,7 @@ export function petakanBaris(baris: BarisKos): Kos {
   const [f1, ...sisaFoto] = KOLOM_FOTO.map((nama) => kolom(baris, nama));
   const foto_urls = keDaftarFoto([keUrlFoto(f1) ?? keUrlFoto(kolom(baris, "foto_url")), ...sisaFoto]);
 
-  const c2 = angka(kolom(baris, "C2"));
+  const jarakKampus = angka(kolom(baris, "jarak_kampus_km"));
   const koordinat_status = keKoordinatStatus(kolom(baris, "koordinat_status"));
   return {
     id,
@@ -255,11 +255,11 @@ export function petakanBaris(baris: BarisKos): Kos {
     tipe_asli: teks(kolom(baris, "tipe_penghuni")),
     harga: angka(kolom(baris, "harga")),
     nilai,
-    jarak_km: c2,
+    jarak_km: jarakKampus,
     jarak_unpad_km: keJarakKm(kolom(baris, "jarak_unpad_km")),
     jarak_itb_km: keJarakKm(kolom(baris, "jarak_itb_km")),
-    jarak_imputasi: c2 === C2_IMPUTASI && koordinat_status === null,
-    luas_m2: angka(kolom(baris, "C4")),
+    jarak_imputasi: jarakKampus === JARAK_IMPUTASI_LAMA && koordinat_status === null,
+    luas_m2: angka(kolom(baris, "luas_kamar_m2")),
     url: teks(kolom(baris, "url")),
     foto_url: foto_urls[0] ?? null,
     foto_urls,

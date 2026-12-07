@@ -2,7 +2,8 @@
  * Paritas mesin web (mapper → urutkanKos) dengan model Python teman
  * (dss-model-kos-jatinangor/model_dss.py) atas data_bersih/kos_bersih.csv.
  *
- * Fixture dibuat oleh dss-model-kos-jatinangor/audit/out_v3/skrip/buat_fixture_paritas.py
+ * Fixture dibuat oleh skrip audit (sudah tidak ada di repo; nama kolom jarak dan luas di fixture
+ * kemudian diganti ke jarak_kampus_km/luas_kamar_m2 tanpa mengubah nilai)
  * dan HANYA berisi rakitan yang sudah terbukti identik (urutan sama persis, skor ≤ 1e-9).
  * Rakitan dengan seri penuh yang urutannya bergantung pada cara membandingkan id
  * (web: string, Python: angka) sengaja tidak dimasukkan — lihat LAPORAN_MALAM.md.
@@ -55,7 +56,7 @@ describe("paritas mesin web vs model_dss.py (data_bersih/kos_bersih.csv)", () =>
     });
   }
 
-  it("fixture mencakup piece jarak Unpad, jarak ITB, jarak terdekat (C2), dan luas (C4)", () => {
+  it("fixture mencakup piece jarak Unpad, jarak ITB, jarak terdekat (jarak_kampus_km), dan luas (luas_kamar_m2)", () => {
     const dipakai = new Set(Object.values(fixture.kasus).flatMap((k) => k.masukan.kriteria));
     for (const kode of ["jarak_unpad", "jarak_itb", "jarak_kampus", "luas"] as const) {
       expect(dipakai.has(kode)).toBe(true);

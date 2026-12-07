@@ -99,7 +99,7 @@ describe("katalog kriteria (src/config/kriteria.ts)", () => {
     expect(CSV.length).toBe(354);
     for (const k of KRITERIA_TERSEDIA) {
       const nilai = new Set(CSV.map((b) => bacaSumber(b, k.sumber!)));
-      // Satu-satunya kekosongan yang sah: luas (C4) pada kos yang luas_status-nya "tidak_tercantum".
+      // Satu-satunya kekosongan yang sah: luas (luas_kamar_m2) pada kos yang luas_status-nya "tidak_tercantum".
       const kosong = CSV.filter((b) => bacaSumber(b, k.sumber!) === null).map((b) => b.id);
       const sah = k.kode === "luas" ? CSV.filter((b) => b.luas_status === "tidak_tercantum").map((b) => b.id) : [];
       expect(kosong, `${k.kode} ada yang kosong`).toEqual(sah);
@@ -123,6 +123,16 @@ describe("katalog kriteria (src/config/kriteria.ts)", () => {
   it("kolom sintetis/komposit (C1, C3, C5–C8) tidak dipakai sebagai sumber", () => {
     const kolom = KATALOG_KRITERIA.flatMap((k) => (k.sumber ? [k.sumber.kolom] : []));
     for (const c of ["C1", "C3", "C5", "C6", "C7", "C8"]) expect(kolom).not.toContain(c);
+  });
+
+  it("kolom duplikat lama (C1, C2, C4) sudah dibuang dari kos_bersih.csv dan tidak dirujuk katalog", () => {
+    const kolom = KATALOG_KRITERIA.flatMap((k) => (k.sumber ? [k.sumber.kolom] : []));
+    const kolomCsv = Object.keys(CSV[0]);
+    for (const c of ["C1", "C2", "C4", "c1", "c2", "c4"]) {
+      expect(kolom).not.toContain(c);
+      expect(kolomCsv).not.toContain(c);
+    }
+    expect(kolomCsv).toEqual(expect.arrayContaining(["harga", "luas_kamar_m2", "jarak_kampus_km"]));
   });
 
   it("helper: validasi kode, per kategori, terkelompok (kategori kosong dibuang), default valid", () => {
@@ -214,8 +224,8 @@ describe("state URL ?kriteria=", () => {
 describe("kontrak POST /api/rank", () => {
   const kos: Kos[] = [
     ...ASLI.map(petakanBaris),
-    petakanBaris({ ...ASLI[2], id: 7, nama: "uji-tanpa-luas", C4: null }),
-    petakanBaris({ ...ASLI[2], id: 8, nama: "uji-murah", harga: 600_000, C2: 0.5 }),
+    petakanBaris({ ...ASLI[2], id: 7, nama: "uji-tanpa-luas", luas_kamar_m2: null }),
+    petakanBaris({ ...ASLI[2], id: 8, nama: "uji-murah", harga: 600_000, jarak_kampus_km: 0.5 }),
   ];
   beforeEach(() => {
     repoPalsu.listKos = async () => kos;
@@ -330,12 +340,12 @@ describe("piece jarak per kampus (jarak_unpad, jarak_itb) di katalog", () => {
     expect(getKriteria("jarak_itb")).toMatchObject({ nama: "Lebih dekat ke ITB", sumber: { kolom: "jarak_itb_km", tipe: "angka" } });
   });
 
-  it("jarak_kampus tetap ada (C2) dengan nama baru", () => {
+  it("jarak_kampus tetap ada (kolom jarak_kampus_km) dengan nama baru", () => {
     expect(getKriteria("jarak_kampus")).toMatchObject({
       nama: "Dekat salah satu kampus (Unpad/ITB)",
       jenis: "cost",
       tersedia: true,
-      sumber: { kolom: "C2", tipe: "angka" },
+      sumber: { kolom: "jarak_kampus_km", tipe: "angka" },
     });
   });
 

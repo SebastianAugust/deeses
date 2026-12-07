@@ -5,6 +5,7 @@ import { PETUNJUK_RLS, KosDataError, galatKeBody, keKosDataError } from "@/lib/r
 import {
   KOLOM_FASILITAS,
   MAKS_FOTO,
+  bacaSumber,
   diagnostikData,
   isKosLengkap,
   keAlamat,
@@ -133,11 +134,11 @@ describe("mapper baris → Kos", () => {
     expect(keBoolean(null)).toBeNull();
   });
 
-  it("jarak_imputasi = C2 persis 1,1 (heuristik data lama, hanya baris tanpa koordinat_status)", () => {
-    expect(petakanBaris(ubah(ANNISA, { C2: 1.1 })).jarak_imputasi).toBe(true);
-    expect(petakanBaris(ubah(ANNISA, { C2: 1.11 })).jarak_imputasi).toBe(false);
-    // Data bersih: C2 = jarak rute hasil hitung, 1,1 di sana nilai asli.
-    expect(petakanBaris(ubah(ANNISA, { C2: 1.1, koordinat_status: "geokode" })).jarak_imputasi).toBe(false);
+  it("jarak_imputasi = jarak_kampus_km persis 1,1 (heuristik data lama, hanya baris tanpa koordinat_status)", () => {
+    expect(petakanBaris(ubah(ANNISA, { jarak_kampus_km: 1.1 })).jarak_imputasi).toBe(true);
+    expect(petakanBaris(ubah(ANNISA, { jarak_kampus_km: 1.11 })).jarak_imputasi).toBe(false);
+    // Data bersih: jarak_kampus_km = jarak rute hasil hitung, 1,1 di sana nilai asli.
+    expect(petakanBaris(ubah(ANNISA, { jarak_kampus_km: 1.1, koordinat_status: "geokode" })).jarak_imputasi).toBe(false);
   });
 
   it("koordinat_status, luas_status, basis_harga: dibaca; tidak ada/tak dikenal → null tanpa error", () => {
@@ -156,7 +157,7 @@ describe("mapper baris → Kos", () => {
     for (const s of ["terverifikasi", "geokode", "perkiraan"] as const) {
       expect(petakanBaris(ubah(ANNISA, { koordinat_status: s })).koordinat_status).toBe(s);
     }
-    expect(petakanBaris(ubah(ANNISA, { luas_status: "tidak_tercantum", C4: "" })).luas_status).toBe("tidak_tercantum");
+    expect(petakanBaris(ubah(ANNISA, { luas_status: "tidak_tercantum", luas_kamar_m2: "" })).luas_status).toBe("tidak_tercantum");
     expect(petakanBaris(ubah(ANNISA, { basis_harga: "bulan" })).basis_harga).toBe("bulan");
 
     // spasi/huruf besar dimaafkan; nilai asing, kosong, angka, null → null
@@ -170,7 +171,7 @@ describe("mapper baris → Kos", () => {
   it("alamat NULL / kosong → null (tanpa karangan); luas kosong → luas_m2 null", () => {
     expect(petakanBaris(ubah(ANNISA, { alamat: null })).alamat).toBeNull();
     expect(petakanBaris(ubah(ANNISA, { alamat: "" })).alamat).toBeNull();
-    const k = petakanBaris(ubah(ANNISA, { alamat: null, C4: "", luas_status: "tidak_tercantum" }));
+    const k = petakanBaris(ubah(ANNISA, { alamat: null, luas_kamar_m2: "", luas_status: "tidak_tercantum" }));
     expect(k.luas_m2).toBeNull();
     expect(keKosInfo(k)).toMatchObject({ alamat: null, luas_kamar: null, luas_m2: null, luas_status: "tidak_tercantum" });
   });
@@ -197,19 +198,21 @@ describe("mapper baris → Kos", () => {
     });
   });
 
-  it("id int → string, kolom kriteria huruf kecil (c1) tetap terbaca", () => {
-    const kecil: BarisKos = {};
-    for (const [k, v] of Object.entries(ANNISA)) kecil[/^C\d+$/.test(k) ? k.toLowerCase() : k] = v;
-    const k = petakanBaris(kecil);
+  it("id int → string, luas dan jarak terdekat dari kolom bernama baru; nama kolom berhuruf besar jatuh ke huruf kecil", () => {
+    const k = petakanBaris(ANNISA);
     expect(k.id).toBe("53376778");
-    expect(k.nilai.luas).toBe(8.16); // dari kolom c4
-    expect(k.nilai.jarak_kampus).toBe(0.108); // dari kolom c2
+    expect(k.nilai.luas).toBe(8.16); // dari kolom luas_kamar_m2
+    expect(k.luas_m2).toBe(8.16);
+    expect(k.nilai.jarak_kampus).toBe(0.108); // dari kolom jarak_kampus_km
+    expect(k.jarak_km).toBe(0.108);
     expect(isKosLengkap(k)).toBe(true);
+    expect(bacaSumber(ANNISA, { kolom: "LUAS_KAMAR_M2", tipe: "angka" })).toBe(8.16);
+    expect(bacaSumber(ANNISA, { kolom: "Jarak_Kampus_Km", tipe: "angka" })).toBe(0.108);
   });
 
   it("nilai kosong tidak dikarang: harga null → tidak lengkap; kriteria null → kosong hanya untuk kriteria itu", () => {
     expect(isKosLengkap(petakanBaris(ubah(ANNISA, { harga: null })))).toBe(false);
-    const tanpaLuas = petakanBaris(ubah(ANNISA, { C4: null }));
+    const tanpaLuas = petakanBaris(ubah(ANNISA, { luas_kamar_m2: null }));
     expect(tanpaLuas.nilai.luas).toBeNull();
     expect(isKosLengkap(tanpaLuas)).toBe(true); // kelengkapan kriteria dicek per permintaan
     expect(kriteriaTanpaData(tanpaLuas, ["harga", "luas", "ac"])).toEqual(["luas"]);
@@ -468,10 +471,10 @@ describe("peringkat dari baris (konteks sama untuk /api/rank dan /api/kos/[id])"
   const KRITERIA_UJI: KodeKriteria[] = ["harga", "jarak_kampus", "luas", "cctv"];
   const semua = [
     ...ASLI,
-    ubah(ANNISA, { id: 2, nama: "uji-murah", harga: 600_000, C1: 600_000, C2: 0.9 }),
-    ubah(ANNISA, { id: 3, nama: "uji-mahal", harga: 1_400_000, C1: 1_400_000, cctv: 1, ac: 1 }),
+    ubah(ANNISA, { id: 2, nama: "uji-murah", harga: 600_000, jarak_kampus_km: 0.9 }),
+    ubah(ANNISA, { id: 3, nama: "uji-mahal", harga: 1_400_000, cctv: 1, ac: 1 }),
     ubah(ANNISA, { id: 4, nama: "uji-tanpa-harga", harga: null }),
-    ubah(ANNISA, { id: 5, nama: "uji-tanpa-luas", C4: null }),
+    ubah(ANNISA, { id: 5, nama: "uji-tanpa-luas", luas_kamar_m2: null }),
   ].map(petakanBaris);
   const req: RankRequest = { budget: 1_500_000, tipe: "putri", kriteria: KRITERIA_UJI };
 
@@ -637,7 +640,7 @@ describe("jarak per kampus (jarak_unpad_km, jarak_itb_km)", () => {
     }
   });
 
-  it("mapper membaca keduanya; kolom tidak ada atau tak valid → null; C2 tidak berubah", () => {
+  it("mapper membaca keduanya; kolom tidak ada atau tak valid → null; jarak_kampus_km tidak berubah", () => {
     const k = petakanBaris(ubah(ANNISA, { jarak_unpad_km: 1.3, jarak_itb_km: "2.1" }));
     expect([k.jarak_unpad_km, k.jarak_itb_km, k.jarak_km]).toEqual([1.3, 2.1, 0.108]);
     const tanpa = petakanBaris(ubah(ANNISA, { jarak_unpad_km: null, jarak_itb_km: "x" }));
@@ -677,11 +680,11 @@ describe("jarak per kampus (jarak_unpad_km, jarak_itb_km)", () => {
 describe("peringkat dengan piece jarak per kampus", () => {
   // Dekat Unpad tetapi jauh dari ITB, dan sebaliknya; harga sama supaya hanya jarak yang membedakan.
   const kos = [
-    ubah(ANNISA, { id: 1, nama: "dekat-unpad", jarak_unpad_km: 0.5, jarak_itb_km: 4.0, C2: 0.5 }),
-    ubah(ANNISA, { id: 2, nama: "dekat-itb", jarak_unpad_km: 4.0, jarak_itb_km: 0.5, C2: 0.5 }),
-    ubah(ANNISA, { id: 3, nama: "tengah", jarak_unpad_km: 2.0, jarak_itb_km: 2.0, C2: 2.0 }),
-    ubah(ANNISA, { id: 4, nama: "tanpa-unpad", jarak_unpad_km: null, jarak_itb_km: 1.0, C2: 1.0 }),
-    ubah(ANNISA, { id: 5, nama: "tanpa-itb", jarak_unpad_km: 1.0, jarak_itb_km: null, C2: 1.0 }),
+    ubah(ANNISA, { id: 1, nama: "dekat-unpad", jarak_unpad_km: 0.5, jarak_itb_km: 4.0, jarak_kampus_km: 0.5 }),
+    ubah(ANNISA, { id: 2, nama: "dekat-itb", jarak_unpad_km: 4.0, jarak_itb_km: 0.5, jarak_kampus_km: 0.5 }),
+    ubah(ANNISA, { id: 3, nama: "tengah", jarak_unpad_km: 2.0, jarak_itb_km: 2.0, jarak_kampus_km: 2.0 }),
+    ubah(ANNISA, { id: 4, nama: "tanpa-unpad", jarak_unpad_km: null, jarak_itb_km: 1.0, jarak_kampus_km: 1.0 }),
+    ubah(ANNISA, { id: 5, nama: "tanpa-itb", jarak_unpad_km: 1.0, jarak_itb_km: null, jarak_kampus_km: 1.0 }),
   ].map(petakanBaris);
   const rank = (kriteria: KodeKriteria[]) =>
     urutkanKos(kos, { budget: 2_000_000, tipe: "putri", kriteria });
@@ -709,7 +712,7 @@ describe("peringkat dengan piece jarak per kampus", () => {
     expect(dua.tanpa_data_per_kriteria).toEqual({ jarak_unpad: 1, jarak_itb: 1 });
   });
 
-  it("piece lama jarak_kampus (C2) tetap jalan; tanpa piece jarak, nilai null tidak mengecualikan kos", () => {
+  it("piece lama jarak_kampus (jarak_kampus_km) tetap jalan; tanpa piece jarak, nilai null tidak mengecualikan kos", () => {
     const lama = rank(["jarak_kampus"]);
     expect(lama.jumlah_tanpa_data).toBe(0);
     expect(idUrut(lama)).toHaveLength(5);

@@ -1,6 +1,0 @@
-# Berkas kerja paritas (besar, bisa dibuat ulang dengan skrip/jalankan_paritas.ps1)
-paritas/rows.json
-paritas/py_out.json
-paritas/web_out.json
-# cache vitest dari run pertama
-skrip/node_modules/

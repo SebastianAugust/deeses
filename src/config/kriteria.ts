@@ -7,17 +7,17 @@
  *
  * Setiap piece menunjuk ke KOLOM MENTAH tabel public.kos (lihat
  * src/lib/repo/mapper.ts dan tests/fixtures/baris-kos.json; bentuk kolom sama
- * dengan dss-model-kos-jatinangor/kos_scored.csv). `tersedia: true` hanya bila
+ * dengan dss-model-kos-jatinangor/data_bersih/kos_bersih.csv). `tersedia: true` hanya bila
  * kolomnya ada dan nilainya tidak konstan di data (diverifikasi atas 354 baris
  * dss-model-kos-jatinangor/data_bersih/kos_bersih.csv). Piece yang belum ada datanya tetap dicatat (tersedia: false
  * + alasan) supaya mudah diaktifkan saat kolomnya ditambahkan, tetapi TIDAK
  * pernah tampil di UI dan ditolak oleh API.
  *
  * Sengaja TIDAK dijadikan piece:
- * - C3 "akses layanan": proksi sintetis 0,15 + 0,35·C2 (salinan jarak, AUDIT.md T01).
+ * - C3 "akses layanan" (kolom lama yang masih ada di tabel): proksi sintetis dari
+ *   jarak ke kampus, bukan data layanan (AUDIT.md T01).
  * - C5–C8: skor komposit rata-rata beberapa kolom fasilitas; isinya tidak sesuai
  *   label (AUDIT.md T15). Kolom fasilitas mentahnya dipakai langsung di bawah.
- * - C1: sama persis dengan kolom mentah `harga`, jadi dipakai `harga`.
  * - `pembayaran_per_tahun` ("Bisa bayar per tahun"): hampir semua kos menerimanya, jadi tidak
  *   membedakan kos satu dengan yang lain. Kolomnya tetap dibaca mapper (tanpa migrasi DB),
  *   hanya tidak jadi piece dan tidak ditampilkan sebagai fasilitas.
@@ -105,9 +105,9 @@ const DATA_KATALOG = [
     deskripsi: "perkiraan jarak rute ke Unpad/ITB (data OpenStreetMap)", tersedia: true,
   },
   {
-    // C2 = min(jarak Unpad, jarak ITB): yang terdekat dari keduanya.
+    // jarak_kampus_km = min(jarak_unpad_km, jarak_itb_km): yang terdekat dari keduanya.
     kode: "jarak_kampus", nama: "Dekat salah satu kampus (Unpad/ITB)", singkat: "jarak ke kampus", kategori: "lokasi", jenis: "cost",
-    sumber: { kolom: "C2", tipe: "angka" }, satuan: "km",
+    sumber: { kolom: "jarak_kampus_km", tipe: "angka" }, satuan: "km",
     deskripsi: "Jarak ke Unpad atau ITB Jatinangor, mana yang lebih dekat; perkiraan jarak rute (data OpenStreetMap).", tersedia: true,
   },
   {
@@ -122,10 +122,10 @@ const DATA_KATALOG = [
   },
   // ------------------------------- kamar -------------------------------
   {
-    // C4 = luas kamar (m²) dari ukuran yang tercantum di listing. Kosong bila
+    // luas_kamar_m2 = luas kamar (m²) dari ukuran yang tercantum di listing. Kosong bila
     // luas_status "tidak_tercantum" (kos itu dikecualikan hanya bila piece dipasang).
     kode: "luas", nama: "Luas kamar", singkat: "luas kamar", kategori: "kamar", jenis: "benefit",
-    sumber: { kolom: "C4", tipe: "angka" }, satuan: "m²",
+    sumber: { kolom: "luas_kamar_m2", tipe: "angka" }, satuan: "m²",
     deskripsi: "Ukuran kamar dalam meter persegi; luas dari ukuran yang tercantum.", tersedia: true,
   },
   {

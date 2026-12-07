@@ -19,7 +19,7 @@ type Props = {
 /**
  * Jarak ke Unpad dan ITB (perkiraan jarak rute), dibulatkan 0,1 km; kosong → "-".
  * Label "perkiraan jarak rute" TIDAK ada di sini: pasang <CatatanDataKos> satu kali di bawah blok.
- * Data lama tanpa jarak per kampus tetapi dengan C2 → satu jarak ke kampus terdekat (tampilan lama).
+ * Data lama tanpa jarak per kampus tetapi dengan jarak_kampus_km → satu jarak ke kampus terdekat (tampilan lama).
  */
 export function JarakKampus({ kos, varian = "blok", className }: Props) {
   const lama = !adaJarakPerKampus(kos) && adaJarakRute(kos);

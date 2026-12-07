@@ -34,7 +34,7 @@ describe("<JarakKampus>", () => {
     expect(teks(h(JarakKampus, { kos: { ...kos, jarak_unpad_km: null }, varian: "ringkas" }))).toBe("Unpad - · ITB 2,1 km");
   });
 
-  it("data lama (tanpa jarak per kampus, C2 ada) → satu jarak terdekat seperti dulu", () => {
+  it("data lama (tanpa jarak per kampus, jarak_kampus_km ada) → satu jarak terdekat seperti dulu", () => {
     const lama = { jarak_km: 1.8, jarak_imputasi: false };
     expect(teks(h(JarakKampus, { kos: lama }))).toBe("Jarak ke kampus terdekat 1,8 km");
     expect(teks(h(JarakKampus, { kos: lama, varian: "ringkas" }))).toBe("1,8 km");

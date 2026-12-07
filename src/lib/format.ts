@@ -93,7 +93,7 @@ export function adaJarakPerKampus(kos: DenganStatusData): boolean {
   return adalahAngka(kos.jarak_unpad_km) || adalahAngka(kos.jarak_itb_km);
 }
 
-/** Ada jarak yang ditampilkan (per kampus, atau C2 yang bukan imputasi) → berlabel "perkiraan jarak rute". */
+/** Ada jarak yang ditampilkan (per kampus, atau jarak_kampus_km yang bukan imputasi) → berlabel "perkiraan jarak rute". */
 export function adaJarakRute(kos: DenganStatusData): boolean {
   return adaJarakPerKampus(kos) || (typeof kos.jarak_km === "number" && !kos.jarak_imputasi);
 }

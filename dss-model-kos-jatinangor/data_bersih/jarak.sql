@@ -1,6 +1,8 @@
 -- jarak.sql: jalankan SETELAH migrasi.sql. Jarak rute OSRM = PERKIRAAN.
+-- SUDAH PERNAH DIJALANKAN; disimpan sebagai dokumentasi. Kolom jarak terdekat sudah memakai nama
+-- jarak_kampus_km (lihat supabase/migrasi_rename_c_kolom.sql). Nilai data tidak diubah.
 begin;
-update public.kos k set jarak_unpad_km = v.u::numeric, jarak_itb_km = v.i::numeric, "C2" = v.c::numeric
+update public.kos k set jarak_unpad_km = v.u::numeric, jarak_itb_km = v.i::numeric, jarak_kampus_km = v.c::numeric
 from (values
   ('649566','1.98','2.12','1.98'),
   ('10553463','1.37','1.51','1.37'),

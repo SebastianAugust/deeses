@@ -8,7 +8,7 @@ export const TIPE_PENGHUNI: readonly TipePenghuni[] = ["putra", "putri", "campur
  * Status mutu data (kolom baru di public.kos). Kolom tidak ada / nilai tak dikenal = null
  * (tidak diketahui), bukan error.
  * - koordinat_status: seberapa bisa dipercaya titik lat/lng. "perkiraan" bisa meleset 1–2 km.
- * - luas_status: apakah ukuran kamar tercantum di listing (C4 kosong bila "tidak_tercantum").
+ * - luas_status: apakah ukuran kamar tercantum di listing (luas_kamar_m2 kosong bila "tidak_tercantum").
  * - basis_harga: "tahun_dibagi_12" = harga bulanan dihitung dari tarif tahunan ÷ 12.
  */
 export const KOORDINAT_STATUS = ["terverifikasi", "geokode", "perkiraan"] as const;
@@ -32,7 +32,7 @@ export type RankResult = {
   nama: string;
   rank: number;
   harga: number;
-  /** = kolom C2 (km); null kalau kosong di data. */
+  /** = kolom jarak_kampus_km (km); null kalau kosong di data. */
   jarak_km: number | null;
   /** true = jarak hasil imputasi (heuristik sementara, lihat src/lib/repo/mapper.ts). */
   jarak_imputasi?: boolean;
@@ -96,9 +96,9 @@ export type TempatSekitar = { nama: string; jarak_m: number };
  */
 export type KosInfo = {
   alamat?: string | null;
-  /** Teks tampilan, mis. "12 m²" (dari C4). */
+  /** Teks tampilan, mis. "12 m²" (dari luas_kamar_m2). */
   luas_kamar?: string | null;
-  /** = C4 (m²). */
+  /** = luas_kamar_m2 (m²). */
   luas_m2?: number | null;
   /** "tidak_tercantum" = ukuran kamar tidak ada di listing (luas_m2 null). */
   luas_status?: LuasStatus | null;

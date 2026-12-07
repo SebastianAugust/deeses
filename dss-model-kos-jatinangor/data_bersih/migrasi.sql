@@ -1,15 +1,18 @@
--- migrasi.sql  (dibuat oleh buat_kos_bersih.py)
+-- migrasi.sql  (dibuat oleh skrip pembersih data yang sudah tidak ada di repo)
+-- SUDAH PERNAH DIJALANKAN; disimpan sebagai dokumentasi. Nama kolom di sini sudah disesuaikan
+-- dengan skema sesudah supabase/migrasi_rename_c_kolom.sql (versi yang dulu dijalankan memakai
+-- nama kolom lama). Nilai data tidak diubah.
 -- JALANKAN DI Supabase > SQL Editor. LANGKAH WAJIB SEBELUMNYA: ekspor tabel public.kos ke CSV (cadangan).
 --
--- Yang diubah : nama (ganda diberi "(2)"), alamat, lat, lng, luas (luas_kamar_m2 + "C4"),
---               "C2"/jarak (dikosongkan dulu, diisi setelah hitung_jarak.py), kolom baru status.
--- Yang TIDAK disentuh: foto_url_1..5, fasilitas, harga, tipe_penghuni, "C1".
+-- Yang diubah : nama (ganda diberi "(2)"), alamat, lat, lng, luas (luas_kamar_m2),
+--               jarak_kampus_km/jarak (dikosongkan dulu, diisi lewat jarak.sql), kolom baru status.
+-- Yang TIDAK disentuh: foto_url_1..5, fasilitas, harga, tipe_penghuni.
 -- Perkiraan jumlah baris sesudah: 354.
 --
 -- PREFLIGHT (jalankan sendiri dulu, pastikan hasilnya sama dengan dugaan):
 --   select count(*) from public.kos;                                   -- harus 360
 --   select column_name from information_schema.columns
---     where table_schema='public' and table_name='kos' and column_name in ('C2','C4','lat','lng');  -- 4 baris
+--     where table_schema='public' and table_name='kos' and column_name in ('jarak_kampus_km','luas_kamar_m2','lat','lng');  -- 4 baris
 
 begin;
 
@@ -29,13 +32,12 @@ update public.kos k set
   lat              = v.lat::numeric,
   lng              = v.lng::numeric,
   luas_kamar_m2    = nullif(v.luas,'')::numeric,
-  "C4"             = nullif(v.luas,'')::numeric,
   koordinat_status = v.koordinat_status,
   luas_status      = v.luas_status,
   basis_harga      = v.basis_harga,
   jarak_unpad_km   = null,
   jarak_itb_km     = null,
-  "C2"             = null
+  jarak_kampus_km  = null
 from (values
   ('649566','Kost Wisma Interaktif (Winter Land) Jatinangor Bandung','Jl. Cisaladah No.369, RT.4/RW.07, Hegarmanah, Kec. Jatinangor, Kabupaten Sumedang, Jawa Barat 45363, Indonesia','-6.9272491','107.7793797','12.0','geokode','tercantum','tahun_dibagi_12'),
   ('10553463','Kost Pondok Sakinah 1 Tipe B Bandung','Jl. Ciseke, Cikeruh, Kec. Jatinangor, Kabupaten Sumedang, Jawa Barat 45363, Indonesia','-6.934179','107.7772951','7.5','geokode','tercantum','bulan'),

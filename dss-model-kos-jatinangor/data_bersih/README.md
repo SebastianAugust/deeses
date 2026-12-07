@@ -1,6 +1,13 @@
 # data_bersih — data kos yang dirapikan (CariKos / DSS Kos Jatinangor)
 
-File teman (`kos_scored.csv`, `model_dss.py`, `prepare_data.py`) TIDAK diubah. Semua keluaran ada di folder ini.
+Model teman (`../model_dss.py`) hanya disesuaikan nama kolomnya (lihat "Kolom" di bawah). Skrip pembuat data dan berkas antara (geokode, cache jarak, ukuran kamar asli) sudah tidak disimpan di repo; yang tersisa di folder ini hanya data akhir dan SQL yang sudah dijalankan.
+
+## Kolom
+- `harga`: harga per bulan. Kolom duplikat lama `C1` (sama persis) sudah dihapus.
+- `luas_kamar_m2`: luas kamar (m²). Kolom duplikat lama `C4` (sama persis) sudah dihapus.
+- `jarak_kampus_km`: jarak ke kampus terdekat = min(`jarak_unpad_km`, `jarak_itb_km`); dulu bernama `C2`.
+- `C3`, `C5`–`C8` (skor sintetis/komposit lama) tidak ada di CSV ini dan tidak dipakai sebagai kriteria.
+- Perubahan nama di tabel Supabase: `../../supabase/migrasi_rename_c_kolom.sql` (dua fase).
 
 ## Status data: sebagian SIMULASI / PERKIRAAN
 Data kos ini untuk tugas kuliah dan **tidak semuanya terverifikasi**. Web, laporan, dan README harus menyebutnya.
@@ -19,28 +26,24 @@ Catatan: hasil geokoder berasal dari Google; aturan penyimpanan koordinat/alamat
 
 ## Yang dibersihkan
 - **354 kos** dari 357 (Supabase 360): dibuang Haffair (Rancaekek), Fengsui (Cileunyi), Nasution (tutup permanen) dan 3 rumah kontrakan (hanya ada di Supabase).
-- **Luas kamar**: dihitung ulang dari teks ukuran asli (`ukuran_kamar_asli.csv`, mis. "3x4"). 63 baris di data teman berbeda (banyak yang diisi 12 m² padahal ukurannya 3x3, 4x5, dst.). 4 kos tanpa ukuran masuk akal → kosong (`luas_status = tidak_tercantum`): Azahra Tipe A, Bumi Sadang Tipe A, Pondok Tirta Tipe A dan B.
+- **Luas kamar**: dihitung ulang dari teks ukuran asli di xlsx asli (mis. "3x4"). 63 baris di data teman berbeda (banyak yang diisi 12 m² padahal ukurannya 3x3, 4x5, dst.). 4 kos tanpa ukuran masuk akal → kosong (`luas_status = tidak_tercantum`): Azahra Tipe A, Bumi Sadang Tipe A, Pondok Tirta Tipe A dan B.
 - **Nama ganda**: yang kedua diberi " (2)" di kolom `nama` (3 kos), tanpa kolom baru.
 - **Harga**: 55 harga berasal dari harga tahunan dibagi 12 → `basis_harga = tahun_dibagi_12` (selain itu `bulan`). Tidak semua kos bisa dibayar bulanan.
-- **Jarak**: dikosongkan dulu di `migrasi.sql` (jarak lama dari koordinat lama). Diisi lagi lewat `hitung_jarak.py`.
+- **Jarak**: dikosongkan dulu di `migrasi.sql` (jarak lama dari koordinat lama), lalu diisi lagi oleh `jarak.sql` (jarak rute hasil hitung).
 
-## Urutan menjalankan
-1. (Sudah) `python buat_kos_bersih.py` → `kos_bersih.csv` dan `migrasi.sql`. Bisa diulang kapan saja.
-2. **Ekspor tabel `public.kos` dari Supabase ke CSV sebagai cadangan.**
-3. Supabase > SQL Editor: jalankan preflight di kepala `migrasi.sql`, lalu jalankan seluruh `migrasi.sql`. Hasil akhir harus `jumlah = 354`, `nama_unik = 354`, `tanpa_status = 0`.
-4. Di laptop sendiri: `python hitung_jarak.py` (±12 menit, bisa dilanjutkan kalau terputus). Hasil: `jarak.sql`, `jarak_log.txt` (cek baris "TAK WAJAR"/"GAGAL").
-5. Jalankan `jarak.sql` di SQL Editor.
+## Urutan yang sudah dijalankan (catatan)
+1. Ekspor tabel `public.kos` dari Supabase ke CSV sebagai cadangan.
+2. Supabase > SQL Editor: preflight di kepala `migrasi.sql`, lalu seluruh `migrasi.sql`. Hasil akhir: `jumlah = 354`, `nama_unik = 354`, `tanpa_status = 0`.
+3. Jalankan `jarak.sql` di SQL Editor.
+4. Ganti nama kolom: `supabase/migrasi_rename_c_kolom.sql` fase 1 (sebelum deploy kode baru), fase 2 (sesudah deploy dicek).
+
+`migrasi.sql` dan `jarak.sql` sudah ditulis ulang memakai nama kolom baru (`luas_kamar_m2`, `jarak_kampus_km`); nilai datanya tidak berubah.
 
 ## Jarak
-Jarak rute mobil lewat OSRM (data OpenStreetMap), ke Unpad (Tugu Makalangan/Gerlam, -6.9313996, 107.7761314) dan ITB Jatinangor (-6.9336088, 107.7682456); `C2` = yang terdekat. Ini **perkiraan jarak rute**, tidak dikalibrasi dengan Google (dari sampel kecil OSRM ±15–45% lebih panjang, konsisten). Garis lurus tidak dipakai (2,5–4× terlalu pendek). Tampilkan dibulatkan 0,1 km dan berlabel "perkiraan".
+Jarak rute mobil lewat OSRM (data OpenStreetMap), ke Unpad (Tugu Makalangan/Gerlam, -6.9313996, 107.7761314) dan ITB Jatinangor (-6.9336088, 107.7682456); `jarak_kampus_km` = yang terdekat. Ini **perkiraan jarak rute**, tidak dikalibrasi dengan Google (dari sampel kecil OSRM ±15–45% lebih panjang, konsisten). Garis lurus tidak dipakai (2,5–4× terlalu pendek). Tampilkan dibulatkan 0,1 km dan berlabel "perkiraan".
 
 ## File
 | File | Isi |
 |---|---|
 | `kos_bersih.csv` | data akhir (354 baris) |
-| `migrasi.sql`, `jarak.sql` | perubahan untuk Supabase (tidak menyentuh foto/fasilitas) |
-| `buat_kos_bersih.py`, `hitung_jarak.py` | pembuat data (bisa diulang) |
-| `geokode_semua.csv`, `geokode_semua_status.csv` | hasil geokoder mentah dan statusnya |
-| `koordinat_manual.csv` | 12 kos yang dicek manual |
-| `cek_koordinat.csv` | 166 kos "perlu dicek" (opsional, belum dikerjakan) |
-| `ukuran_kamar_asli.csv` | teks ukuran kamar dari xlsx asli |
+| `migrasi.sql`, `jarak.sql` | perubahan untuk Supabase yang sudah dijalankan (tidak menyentuh foto/fasilitas) |

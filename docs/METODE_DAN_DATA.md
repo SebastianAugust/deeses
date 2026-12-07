@@ -91,7 +91,7 @@ Pemutus seri id (langkah 4) membandingkan id secara **numerik**, di web maupun d
 - Kandidat yang nilainya kosong (null/NaN/bukan angka) di **salah satu kriteria yang dipasang** dikecualikan dari perhitungan. Nilainya tidak ditebak (tidak diimputasi).
 - `jumlah_tanpa_data` menghitung kos yang dikecualikan (satu kos dihitung sekali). `tanpa_data_per_kriteria` menghitung per kriteria (satu kos bisa tercatat di beberapa kriteria).
 - Kos hanya dikecualikan bila kriteria yang kosong itu **dipasang**. Contoh: 4 kos campur tanpa luas kamar tetap ikut dinilai bila piece "Luas kamar" tidak dipasang.
-- Di web, nilai biner selain 0/1 juga dianggap kosong (`keBoolean` di `mapper.ts`). Di `kos_bersih.csv` semua kolom biner hanya berisi 0 atau 1, dan satu-satunya kolom kriteria yang punya data kosong adalah luas (`C4`/`luas_kamar_m2`, 4 kos).
+- Di web, nilai biner selain 0/1 juga dianggap kosong (`keBoolean` di `mapper.ts`). Di `kos_bersih.csv` semua kolom biner hanya berisi 0 atau 1, dan satu-satunya kolom kriteria yang punya data kosong adalah luas (`luas_kamar_m2`, 4 kos).
 
 ### 7.2 Arti nilai 0 pada kolom fasilitas = "tidak tercantum"
 
@@ -100,15 +100,16 @@ Menurut `data_bersih/README.md`, nilai `0` berarti **tidak tercantum** di iklan 
 ### 7.3 Sistem "lego" (katalog piece)
 
 - Satu-satunya sumber katalog: `src/config/kriteria.ts`. Ada 29 piece dalam 6 kategori: Biaya, Lokasi, Kamar, Keamanan, Fasilitas bersama, Aturan.
-- **21 piece tersedia** (kolomnya ada di data dan nilainya tidak konstan): harga, listrik termasuk, bisa bayar per bulan; lebih dekat ke Unpad, lebih dekat ke ITB, dekat salah satu kampus (C2); luas kamar (C4), kamar mandi dalam, AC, air panas, jendela, shower, kloset duduk, TV; CCTV, penjaga; parkir motor, parkir mobil, Wi-Fi, ruang tamu, ruang jemur.
+- **21 piece tersedia** (kolomnya ada di data dan nilainya tidak konstan): harga, listrik termasuk, bisa bayar per bulan; lebih dekat ke Unpad, lebih dekat ke ITB, dekat salah satu kampus (`jarak_kampus_km`); luas kamar (`luas_kamar_m2`), kamar mandi dalam, AC, air panas, jendela, shower, kloset duduk, TV; CCTV, penjaga; parkir motor, parkir mobil, Wi-Fi, ruang tamu, ruang jemur.
 - **8 piece belum tersedia** karena kolomnya belum ada: deposit, jarak ke minimarket, jarak ke pasar, furnitur, akses 24 jam, dapur, jam malam, aturan tamu. Piece ini tidak tampil di UI dan ditolak API. Kategori Aturan tidak tampil karena belum punya piece yang tersedia.
 - Pengguna memasang **1–12 piece** (`MAKS_KRITERIA = 12`). Di atas 8 piece (`BATAS_PERINGATAN_KRITERIA`) UI memberi peringatan bahwa bobot terbawah sudah sangat kecil.
+- Kolom duplikat lama sudah dihapus dari data: C1 (sama persis dengan `harga`) dan C4 (sama persis dengan `luas_kamar_m2`); C2 diganti nama menjadi `jarak_kampus_km`. Migrasi tabel Supabase: `supabase/migrasi_rename_c_kolom.sql`.
 - Rakitan awal: harga, AC, kamar mandi dalam, CCTV. Piece jarak dan luas sengaja tidak jadi default karena nilainya perkiraan.
-- Sengaja **bukan** piece: C1 (sama persis dengan `harga`), C3 (proksi sintetis dari C2), C5–C8 (skor komposit yang isinya tidak sesuai label), dan `pembayaran_per_tahun`. Komentar di katalog menyebut alasannya "hampir semua kos menerimanya"; di data, 251 dari 354 kos (70,9 %) bernilai 1.
+- Sengaja **bukan** piece: C3 (proksi sintetis dari jarak ke kampus), C5–C8 (skor komposit yang isinya tidak sesuai label), dan `pembayaran_per_tahun`. Komentar di katalog menyebut alasannya "hampir semua kos menerimanya"; di data, 251 dari 354 kos (70,9 %) bernilai 1.
 
 ## 8. Contoh perhitungan dengan data asli
 
-Filter: tipe **putra**, budget **Rp 500.000**. Hanya 3 kos yang lolos, dan ketiganya berharga Rp 500.000. Kriteria yang dipasang (urut prioritas): 1. Lebih dekat ke Unpad (`jarak_unpad_km`, cost), 2. Luas kamar (`C4`, benefit), 3. Harga (cost). Bobot n = 3: **0,5; 0,3333; 0,1667**.
+Filter: tipe **putra**, budget **Rp 500.000**. Hanya 3 kos yang lolos, dan ketiganya berharga Rp 500.000. Kriteria yang dipasang (urut prioritas): 1. Lebih dekat ke Unpad (`jarak_unpad_km`, cost), 2. Luas kamar (`luas_kamar_m2`, benefit), 3. Harga (cost). Bobot n = 3: **0,5; 0,3333; 0,1667**.
 
 | Kos (id) | Jarak ke Unpad (km) | Luas (m²) | Harga | Status koordinat |
 |---|---|---|---|---|
@@ -138,17 +139,16 @@ Filter: tipe **putra**, budget **Rp 500.000**. Hanya 3 kos yang lolos, dan ketig
 
 **Hasil:** peringkat SAW A (1) → B (2) → C (3); peringkat TOPSIS sama. Tidak ada seri, jadi pemutus harga/id tidak dipakai.
 
-**Verifikasi:** angka di atas dihitung dan dicocokkan dengan tiga mesin: `rank_kos` di `model_dss.py`, mesin web `urutkanKos` (`src/lib/peringkat.ts`, lewat mapper baris yang sama), dan mesin eksak independen `audit/out_v2/skrip/dss_exact.py` (Decimal 60 digit). Skor mentah web dan Python identik bit per bit untuk contoh ini.
+**Verifikasi:** angka di atas dihitung dan dicocokkan dengan tiga mesin: `rank_kos` di `model_dss.py`, mesin web `urutkanKos` (`src/lib/peringkat.ts`, lewat mapper baris yang sama), dan mesin eksak independen berbasis Decimal 60 digit (skrip audit sekali pakai, tidak lagi disimpan di repo). Skor mentah web dan Python identik bit per bit untuk contoh ini.
 
 Catatan: titik B dan C berstatus "perkiraan", jadi jarak ke Unpad keduanya bisa meleset (lihat bagian 10).
 
 ## 9. Kesesuaian mesin web dan model Python
 
-Dicek pada 18 rakitan (putra/putri/campur, budget Rp 600.000–Rp 3.500.000, 3–6 piece, termasuk "Lebih dekat ke Unpad/ITB", C2, dan C4) dengan data `kos_bersih.csv`. Skrip: `dss-model-kos-jatinangor/audit/out_v3/skrip/jalankan_paritas.ps1`; hasil lengkap: `audit/out_v3/paritas/hasil_paritas.md`.
+Dicek pada 18 rakitan (putra/putri/campur, budget Rp 600.000–Rp 3.500.000, 3–6 piece, termasuk "Lebih dekat ke Unpad/ITB", jarak terdekat `jarak_kampus_km`, dan luas `luas_kamar_m2`) dengan data `kos_bersih.csv`. Skrip pembandingnya sekali pakai dan tidak lagi disimpan di repo; 7 rakitan disimpan sebagai fixture `tests/fixtures/paritas-python.json` dan dicek ulang setiap `npm test` (`tests/paritas-python.test.ts`).
 
 - Kandidat, jumlah data kosong (total dan per kriteria), bobot, skor SAW, TOPSIS, dan skor per kriteria: **sama di 18/18 rakitan** (selisih maksimum 2,2·10⁻¹⁶, toleransi 10⁻⁹).
 - Urutan peringkat: **sama di 18/18**. Termasuk rakitan **campur ≤ Rp 1.000.000** (kriteria harga, AC, kamar mandi dalam, CCTV = rakitan awal), yang di posisi 91–94 berisi empat kos seri penuh (SAW 0,414285717…, TOPSIS 0,239543554…, harga Rp 833.333,33); keempatnya diputus dengan id numerik di kedua sisi (649566 lebih dulu), lihat bagian 6.
-- Catatan: empat skrip audit lama di `dss-model-kos-jatinangor/audit/` (`golden_test.py`, `audit_data.py`, `bandingkan.py`, `sensitivitas.py`, dijalankan oleh `run_all.ps1`) dibuat untuk model lama (kriteria C3/C5–C8, berkas xlsx lama, dan fungsi `normalisasi_minmax` versi lama), sehingga kini gagal dijalankan (lihat `audit/out_v2/skrip_lama_v2.txt`). Skrip itu sudah usang dan tidak dipakai lagi; pengecekan kesesuaian memakai skrip `audit/out_v3` di atas.
 - Pembulatan tampilan 4 desimal bisa berbeda tepat di batas setengah: satu kos (id 18641054, rakitan putri ≤ Rp 1.500.000: listrik, bayar per bulan, harga) memiliki SAW 0,46845; web menampilkan 0,4685 (pembulatan setengah ke atas), Python 0,4684 (`round` Python atas nilai biner 0,46844999…). Peringkat tidak terpengaruh.
 
 ## 10. Keterbatasan data
@@ -157,8 +157,8 @@ Sumber: `data_bersih/README.md`, dicek ulang terhadap `kos_bersih.csv`.
 
 - **Sebagian data simulasi/perkiraan.** Data untuk tugas kuliah dan tidak semuanya terverifikasi. 354 kos (dari 357 di data teman; 360 di Supabase) setelah membuang kos di luar Jatinangor, kos tutup, dan rumah kontrakan.
 - **Status koordinat** (`koordinat_status`): `terverifikasi` 8 kos (dicek manual lewat Mamikos/Google Maps), `geokode` 177 kos (hasil pencarian nama), `perkiraan` 169 kos (titik meragukan; bisa meleset 1–2 km). Alamat hanya terisi untuk 183 kos (177 geokode + 6 terverifikasi); sisanya kosong, bukan alamat karangan. Aturan penyimpanan koordinat/alamat hasil geokoder Google untuk proyek ini belum diverifikasi.
-- **Jarak** (`jarak_unpad_km`, `jarak_itb_km`, `C2`): **perkiraan jarak rute** mobil lewat OSRM (data OpenStreetMap) dari titik lat/lng ke Unpad (Tugu Makalangan/Gerlam) dan ITB Jatinangor. Tidak dikalibrasi dengan Google; dari sampel kecil, OSRM ±15–45 % lebih panjang. Garis lurus tidak dipakai. `C2` = jarak ke kampus yang lebih dekat (38,7 % kos lebih dekat ke ITB). Jarak ditampilkan dibulatkan 0,1 km dan berlabel "perkiraan". Karena 169 titik berstatus perkiraan, ketiga piece jarak bisa tidak akurat untuk kos tersebut.
-- **Luas kamar** (`C4` = `luas_kamar_m2`): dihitung ulang dari teks ukuran asli (mis. "3x4"); 63 baris di data teman berbeda (banyak yang diisi 12 m² padahal ukurannya lain). 4 kos (Azahra Tipe A, Bumi Sadang Tipe A, Pondok Tirta Tipe A dan B; semuanya campur) tidak punya ukuran yang masuk akal → kosong (`luas_status = tidak_tercantum`) dan dikecualikan bila piece luas dipasang.
+- **Jarak** (`jarak_unpad_km`, `jarak_itb_km`, `jarak_kampus_km`): **perkiraan jarak rute** mobil lewat OSRM (data OpenStreetMap) dari titik lat/lng ke Unpad (Tugu Makalangan/Gerlam) dan ITB Jatinangor. Tidak dikalibrasi dengan Google; dari sampel kecil, OSRM ±15–45 % lebih panjang. Garis lurus tidak dipakai. `jarak_kampus_km` = jarak ke kampus yang lebih dekat (38,7 % kos lebih dekat ke ITB). Jarak ditampilkan dibulatkan 0,1 km dan berlabel "perkiraan". Karena 169 titik berstatus perkiraan, ketiga piece jarak bisa tidak akurat untuk kos tersebut.
+- **Luas kamar** (`luas_kamar_m2`): dihitung ulang dari teks ukuran asli (mis. "3x4"); 63 baris di data teman berbeda (banyak yang diisi 12 m² padahal ukurannya lain). 4 kos (Azahra Tipe A, Bumi Sadang Tipe A, Pondok Tirta Tipe A dan B; semuanya campur) tidak punya ukuran yang masuk akal → kosong (`luas_status = tidak_tercantum`) dan dikecualikan bila piece luas dipasang.
 - **Harga:** 55 kos berasal dari harga tahunan dibagi 12 (`basis_harga = tahun_dibagi_12`); tidak semua kos bisa dibayar bulanan.
 - **Fasilitas biner:** 0 = tidak tercantum (bagian 7.2), sehingga kos yang iklannya kurang lengkap bisa dirugikan.
 - **Skor relatif:** karena min-max dihitung atas kandidat, skor hanya bermakna dibandingkan kandidat lain dalam pencarian yang sama.
